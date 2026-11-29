@@ -15,7 +15,8 @@ async function test(name, fn) {
 
 // A one-page PDF with Helvetica text: lines = [{ text, size, y }], info = document properties.
 function makePdf(lines, info = {}) {
-  const pdfStr = s => `(${s.replace(/[\\()]/g, c => '\\' + c)})`;
+  // WinAnsiEncoding: the curly apostrophe is byte 0x92.
+  const pdfStr = s => `(${s.replace(/[\\()]/g, c => '\\' + c).replace(/’/g, '\x92')})`;
   const stream = lines.map(l => `BT /F1 ${l.size} Tf 72 ${l.y} Td ${pdfStr(l.text)} Tj ET`).join('\n');
   const infoDict = Object.entries(info).map(([k, v]) => `/${k} ${pdfStr(v)}`).join(' ');
   const objs = [
@@ -93,15 +94,15 @@ await test('PDF: an author property is used only when the name is printed', asyn
   assert.deepEqual(r2.fields.authors, []);
 });
 
-await test('PDF: no printed date → the file’s creation date, with a warning; a date inside a sentence is not used', async () => {
+await test('PDF: no printed date → no date, and the file’s creation date offered in a note; a date inside a sentence is not used', async () => {
   const r = await read([
     { text: 'Water Quality in Rural Schools', size: 22, y: 650 },
     { text: 'The district tested every school and found the first problems, which were reported on 7', size: 10, y: 600 },
     { text: 'January 2020.', size: 10, y: 586 },
     ...body(560),
   ], { CreationDate: "D:20200121203010+01'00'" });
-  assert.deepEqual(r.fields.date, { year: 2020, month: 1, day: 21 });
-  assert.match(r.warnings.join(' '), /created/);
+  assert.equal(r.fields.date, undefined);
+  assert.match(r.warnings.join(' '), /made on 21 Jan\. 2020/);
 });
 
 await test('PDF: a DOI printed on the first page is found', async () => {
@@ -115,7 +116,38 @@ await test('Word document: the Title paragraph and a printed author', async () =
   const r = fieldsFromDocument(readOffice(makeZip({ 'docProps/core.xml': core, 'word/document.xml': doc }), 'Word document'), new URL('https://example.org/a.docx'));
   assert.equal(r.fields.title, 'Community Gardens and Food Access');
   assert.deepEqual(r.fields.authors, [{ family: 'Lee', given: 'Jordan', suffix: '' }]);
-  assert.deepEqual(r.fields.date, { year: 2024, month: 3, day: 5 });
+  assert.equal(r.fields.date, undefined);
+  assert.match(r.warnings.join(' '), /made on 5 Mar\. 2024/);
+});
+
+await test('PDF: a short cover page with only large text (the Freedom House report)', async () => {
+  const r = await read([
+    { text: 'Why Are There', size: 45, y: 642 }, { text: 'No Armenians In', size: 45, y: 594 },
+    { text: 'Nagorno-Karabakh?', size: 45, y: 546 }, { text: 'Fact-Finding Report Summary', size: 22, y: 491 },
+  ], { CreationDate: "D:20240625175443+04'00'" });
+  assert.equal(r.fields.title, 'Why Are There No Armenians In Nagorno-Karabakh?');
+});
+
+await test('PDF: a cover title low on the page, completed from the suggested citation', async () => {
+  const r = await read([
+    { text: 'THE STATE OF THE WORLD’S CHILDREN 2023', size: 12, y: 204 },
+    { text: 'For Every Child,', size: 52, y: 148 }, { text: 'Vaccination', size: 52, y: 86 },
+  ]);
+  assert.equal(r.fields.title, 'For Every Child, Vaccination');
+  const doc = await readPdf({ data: makePdf([
+    { text: 'THE STATE OF THE WORLD’S CHILDREN 2023', size: 12, y: 204 },
+    { text: 'For Every Child,', size: 52, y: 148 }, { text: 'Vaccination', size: 52, y: 86 },
+  ]) });
+  doc.pages.push({ height: 842, lines: [
+    { text: 'Suggested citation: United Nations Children’s Fund, The State of the World’s', size: 10, y: 600 },
+    { text: 'Children 2023: For every child, vaccination, UNICEF Innocenti, Florence, April 2023.', size: 10, y: 588 },
+    { text: 'ISBN: 978-92-806-5442-4', size: 10, y: 576 },
+    { text: 'April 2023', size: 10, y: 560 },
+  ] });
+  const full = fieldsFromDocument(doc, url);
+  assert.equal(full.fields.title, 'The State of the World’s Children 2023: For Every Child, Vaccination');
+  assert.deepEqual(full.fields.date, { year: 2023, month: 4 });
+  assert.match(full.warnings[0], /suggests citing it as: “United Nations Children’s Fund/);
 });
 
 await test('ISBNs: hyphens and labels accepted, bad check digits refused', () => {
@@ -134,6 +166,21 @@ await test('links whose readable page is elsewhere', () => {
 await test('robot-check page titles are recognized, real titles are not', () => {
   for (const t of ['Cookies must be enabled', 'Verify to continue', 'Human Verification', 'Client Challenge', 'Just a moment...', 'Robot Check', 'Error']) assert.ok(isBotTitle(t), t);
   for (const t of ['Error Analysis in Physics Labs', 'Blocked Arteries and Diet', 'Not Found in Translation']) assert.ok(!isBotTitle(t), t);
+});
+
+await test('proper nouns in titles come from the dictionary (for APA sentence case)', async () => {
+  const { dictionaryProperNouns } = await import('../lib/propernouns.js');
+  const { convertTitle } = await import('../public/format.js');
+  const t = 'Why Are There No Armenians In Nagorno-Karabakh?';
+  assert.equal(convertTitle(t, 'apa', await dictionaryProperNouns(t)).text, 'Why are there no Armenians in Nagorno-Karabakh?');
+  assert.deepEqual(await dictionaryProperNouns('A Monday in Paris with English Teachers'), ['Monday', 'Paris', 'English']);
+});
+
+await test('tracking tags are removed from links', async () => {
+  const { normalizeInput } = await import('../lib/extract.js');
+  assert.equal(normalizeInput('https://freedomhouse.org/sites/default/files/2024-06/DDF_FH-REPORT_06.2024.pdf?utm_source=chatgpt.com').href,
+    'https://freedomhouse.org/sites/default/files/2024-06/DDF_FH-REPORT_06.2024.pdf');
+  assert.equal(normalizeInput('https://example.org/a?id=7&utm_medium=x&fbclid=abc').href, 'https://example.org/a?id=7');
 });
 
 await test('social media links get a clear explanation', async () => {

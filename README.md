@@ -154,12 +154,19 @@ A document's built-in properties are often wrong: "Author" is usually whoever la
 printed in the document. Otherwise:
 
 - **DOI** in the link, the file's properties, or the first pages → the CrossRef record.
-- **Title:** the largest text on the first page (Word: the paragraph styled "Title").
+- **Title:** the largest text on the first page (Word: the paragraph styled "Title"). On a cover
+  page, which has only a few lines, the largest text wherever it is. Letter-spaced headings
+  ("T H E  S T A T E") are put back together.
 - **Authors:** a "By …" line on the first page, or the author property if those names are printed.
-- **Date:** a date printed on the first page ("For release December 11, 2023", "July 2021"); dates
-  inside sentences or labeled "data as of", "accessed", and so on are skipped. If none is printed,
-  the file's creation date is used, with a warning to check it.
+- **Date:** a date printed on the first two pages ("For release December 11, 2023", "July 2021");
+  dates inside sentences or labeled "data as of", "accessed", and so on are skipped. If none is
+  printed, the date is left empty, as MLA and APA require, and a note gives the date the file was
+  made as a clue.
+- **Suggested citation:** when the document prints one ("Suggested citation: …"), it is shown in the
+  notes, and it completes a title whose series name is printed on the cover.
 - **Publisher:** the name of the website the file is on (from its home page).
+
+Tracking tags (`utm_source`, `fbclid`, …) are removed from every link before it is cited.
 
 Small files are downloaded whole (up to 30 MB). For larger PDFs on servers that allow it, PDF.js
 reads only the parts it needs. arXiv and NBER PDF links go to the paper's abstract page, and bioRxiv

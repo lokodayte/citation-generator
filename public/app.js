@@ -2,6 +2,7 @@ import {
   STYLES, styleFamily, TYPES, parseDate, dateToInput, todayDate, parseAuthorLine, authorToLine,
   convertTitle, formatCitation, styleNotes, toHTML, toText, toClipboardHTML,
 } from './format.js';
+import { VERSION } from './version.js';
 
 const $ = sel => document.querySelector(sel);
 const form = $('#fields');
@@ -38,6 +39,8 @@ async function lookUp(url, request) {
     const res = await request;
     let data;
     try { data = await res.json(); } catch { throw new Error(`The citation service had a problem (HTTP ${res.status}). Try again in a moment.`); }
+    // The site was updated after this page was opened: its form may not know the new details.
+    if ((data.version && data.version !== VERSION) || (data.fields?.type && !TYPES[data.fields.type])) showOutdated();
     if (!res.ok) throw Object.assign(new Error(data.error || `HTTP ${res.status}`), { code: data.code });
     load(data);
   } catch (err) {
@@ -107,6 +110,13 @@ function showError(msg, code) {
   el.hidden = false;
 }
 function hideError() { $('#error').hidden = true; }
+
+function showOutdated() {
+  const el = $('#outdated');
+  el.hidden = false;
+  el.scrollIntoView({ block: 'nearest' });
+}
+$('#reload').addEventListener('click', () => location.reload());
 
 function load({ fields, sources, warnings, hints }) {
   state.sources = sources || {};

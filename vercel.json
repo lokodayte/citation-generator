@@ -5,7 +5,7 @@
   "functions": {
     "api/extract.js": {
       "maxDuration": 60,
-      "includeFiles": "public/format.js"
+      "includeFiles": "public/**"
     }
   }
 }

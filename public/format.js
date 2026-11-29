@@ -198,7 +198,9 @@ const MINOR = new Set(['a', 'an', 'the', 'and', 'but', 'or', 'nor', 'for', 'so',
   'below', 'beneath', 'beside', 'between', 'beyond', 'by', 'despite', 'during', 'from', 'in',
   'inside', 'into', 'of', 'on', 'onto', 'outside', 'per', 'through', 'throughout', 'to',
   'toward', 'towards', 'under', 'underneath', 'upon', 'versus', 'via', 'vs', 'with',
-  'within', 'without']);
+  'within', 'without', 'as']); // "as" is lowercase in any use (Chicago 8.159, which MLA follows)
+// Two-word prepositions are lowercase too: "The World according to Garp" (MLA Style Center).
+const MINOR_PAIRS = new Set(['according to', 'except for', 'other than', 'because of', 'instead of', 'apart from', 'prior to']);
 
 function splitWord(tok) {
   const lead = tok.match(/^[^\p{L}\p{N}]*/u)[0];
@@ -224,8 +226,10 @@ export function titleCase(s) {
     const { lead, core, trail } = splitWord(toks[i]);
     if (!core) { if (endsClause(toks[i])) capNext = true; continue; }
     let out;
+    const nextWord = wordIdx.includes(i) ? splitWord(toks[wordIdx[wordIdx.indexOf(i) + 1]] || '').core.toLowerCase() : '';
+    const pair = `${core.toLowerCase()} ${nextWord}`;
     if (isSpecial(core)) out = core;
-    else if (!capNext && i !== last && !endsClause(trail) && MINOR.has(core.toLowerCase())) out = core.toLowerCase();
+    else if (!capNext && i !== last && !endsClause(trail) && (MINOR.has(core.toLowerCase()) || MINOR_PAIRS.has(pair))) out = core.toLowerCase();
     else out = core.split('-').map((p, j) => (j > 0 && MINOR.has(p.toLowerCase()) ? p.toLowerCase() : capFirst(p))).join('-');
     toks[i] = lead + out + trail;
     capNext = endsClause(trail);

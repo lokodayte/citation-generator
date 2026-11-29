@@ -499,6 +499,36 @@ test('books (APA Style book examples; MLA template)', () => {
   assert.equal(cite(m, 'mla8'), 'Sapolsky, Robert M. *Behave: The Biology of Humans at Our Best and Worst*. Penguin Books, 2017.');
 });
 
+test('MLA title case: “as” and two-word prepositions are lowercase (Chicago 8.159; MLA Style Center)', () => {
+  assert.equal(titleCase('We consider passage of cargo through the road as important progress'), 'We Consider Passage of Cargo through the Road as Important Progress');
+  assert.equal(titleCase('The world according to Garp'), 'The World according to Garp');
+  assert.equal(titleCase('As I lay dying'), 'As I Lay Dying');
+  assert.equal(titleCase('Getting out of debt'), 'Getting Out of Debt');
+});
+
+test('a date printed on its own line below an article (no <h1>) is found', () => {
+  const html = page('<title>Foreign Ministry: We consider passage of cargo as important progress</title>',
+    '<header><a href="/">AZERBAIJAN</a></header><div class="news-view"><div class="news-view-title">Foreign Ministry: We consider passage of cargo as important progress</div>' +
+    '<div class="news-view-body"><p>“As it is known, today, the truck was provided with passage,” said the spokesperson for the Ministry of Foreign Affairs.</p></div><div>\n\t\t\t2023-09-12\t\t</div></div>');
+  const r = extractFromHtml(html, 'https://azerbaijan.example/en/news/12267');
+  assert.deepEqual(r.fields.date, { year: 2023, month: 9, day: 12 });
+  assert.match(r.sources.date, /(printed|shown) on the page/);
+});
+
+test('a date inside a sentence or an example is not the page’s date', () => {
+  const html = page('<title>MLA Citations: Overview</title>',
+    '<h1>MLA Citations: Overview</h1><p>Give the date you accessed the page, for example <span>14 Dec. 1999</span>, at the end of the entry.</p><p>More text about citations follows here.</p>');
+  assert.equal(extractFromHtml(html, 'https://owl.example.edu/mla/overview.html').fields.date, undefined);
+  const dmy = page('<title>Report</title>', '<h1>Annual report on regional water use</h1><p>Text of the report goes here.</p><div class="date">12.09.2023</div>');
+  assert.deepEqual(extractFromHtml(dmy, 'https://gov.example/en/report').fields.date, { year: 2023, month: 9, day: 12 });
+  const byline = page('<title>Type 1 Diabetes</title>', '<h1>Type 1 Diabetes</h1><div class="reviewer-info"><span class="authors">Written by <a href="/bio/x">Stephanie Booth</a></span><span class="reviewer-txt">Medically Reviewed by <a href="/bio/y">Michael Dansinger, MD</a><span class="revDate"> on May 25, 2026</span></span></div><p>Type 1 diabetes is a chronic condition.</p>');
+  assert.deepEqual(extractFromHtml(byline, 'https://health.example/diabetes/type-1').fields.date, { year: 2026, month: 5, day: 25 });
+  const firstSentence = page('<title>WHO declares a pandemic</title>', '<h1>WHO declares a pandemic</h1><p>On March 11, 2020, the World Health Organization declared COVID-19 a pandemic, after weeks of debate among experts.</p>');
+  assert.equal(extractFromHtml(firstSentence, 'https://history.example/who-pandemic').fields.date, undefined);
+  const ambiguous = page('<title>Report</title>', '<h1>Annual report on regional water use</h1><p>Text of the report goes here.</p><div>03/04/2023</div>');
+  assert.equal(extractFromHtml(ambiguous, 'https://gov.example/en/report').fields.date, undefined);
+});
+
 function toText(segs) { return segs.map(s => s.text).join(''); }
 
 console.log(`${passed} tests passed${process.exitCode ? ', some FAILED' : ''}`);

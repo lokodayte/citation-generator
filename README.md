@@ -140,7 +140,13 @@ visible page (the headline, the byline, the date under the headline), and the tw
   the byline name different people, the citation shows a warning naming both.
 - **Date:** the structured date, checked against the date shown on the page and in the URL. A UTC
   timestamp that lands one day off uses the printed date; a real disagreement is flagged. Future dates
-  are rejected.
+  are rejected. When the page has no structured date, the article's part of the page is searched for a
+  date on a line of its own (under the headline or after the text: "2023-09-12", "12.09.2023",
+  "September 12, 2023") or in a labeled byline ("Medically reviewed … on May 25, 2026"). Dates inside
+  sentences ("On March 11, 2020, the WHO…"), quotations, and lists of other articles are never used,
+  and dates like 03/04/2023 that could be either day or month first are skipped.
+- **Website name:** when the page doesn't give one, the site's home page is read (in the page's
+  language, for addresses like `/en/…`): its declared name, or else its title ("Azerbaijan.az").
 - **DOI:** for journal articles the CrossRef record (`api.crossref.org`) replaces the page's data. For
   anything else with a DOI, CrossRef only fills gaps.
 

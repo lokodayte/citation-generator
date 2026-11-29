@@ -124,7 +124,8 @@
   <div id="view-cite" role="tabpanel" aria-labelledby="tab-cite">
 
   <form class="card lookup" id="lookup">
-    <input type="text" inputmode="url" id="url" placeholder="https://… or a DOI like 10.1038/s41586-020-2649-2" required autocomplete="off" aria-label="URL to cite">
+    <input type="text" inputmode="url" id="url" placeholder="A link (web page, PDF, video, book page), a DOI, or an ISBN" required autocomplete="off" aria-label="Link, DOI, or ISBN to cite">
+    <p class="help" style="margin:-4px 0 0">Works with web pages, PDFs, Word and PowerPoint files, YouTube, Vimeo, and TED videos, books (an ISBN, or a Google Books, Open Library, or Amazon link), and journal articles (DOI, PubMed, JSTOR, arXiv).</p>
     <div class="row">
       <div class="seg" role="radiogroup" aria-label="Citation style">
         <input type="radio" name="style" id="s-mla8" value="mla8" checked><label for="s-mla8" title="MLA as taught in Rules for Writers, 9th ed. (MLA Handbook, 8th ed.)">MLA 8</label>
@@ -169,7 +170,7 @@
           <select id="f-type" name="type"></select>
         </div>
         <div class="field">
-          <label for="f-date">Published <span class="src" data-src="date"></span></label>
+          <label for="f-date"><span id="date-label">Published</span> <span class="src" data-src="date"></span></label>
           <input type="text" id="f-date" name="date" placeholder="YYYY-MM-DD, YYYY-MM or YYYY">
           <div class="help" id="date-help"></div>
         </div>
@@ -188,14 +189,23 @@
           <input type="text" id="f-title" name="title">
           <div class="help" id="title-help"></div>
         </div>
-        <div class="field">
+        <div class="field" data-show="*:webpage,article,blog,journal,wiki,video">
           <label for="f-container"><span id="container-label">Website name</span> <span class="src" data-src="container"></span></label>
           <input type="text" id="f-container" name="container">
         </div>
-        <div class="field" data-show="mla8:webpage,blog;mla9:webpage,blog,wiki">
+        <div class="field" data-show="*:video">
+          <label for="f-uploader">Uploaded by (channel or account) <span class="src" data-src="uploader"></span></label>
+          <input type="text" id="f-uploader" name="uploader">
+          <div class="help">APA uses it as the author; MLA writes “uploaded by …”.</div>
+        </div>
+        <div class="field" data-show="mla8:webpage,blog,report,book;mla9:webpage,blog,wiki,report,book;apa:report,book,video">
           <label for="f-publisher">Publisher <span class="src" data-src="publisher"></span></label>
           <input type="text" id="f-publisher" name="publisher">
-          <div class="help">MLA omits it when it matches the website name.</div>
+          <div class="help" id="publisher-help">MLA omits it when it matches the website name.</div>
+        </div>
+        <div class="field" data-show="apa6:book">
+          <label for="f-location">City of publication (APA 6) <span class="src" data-src="location"></span></label>
+          <input type="text" id="f-location" name="location" placeholder="e.g. New York, NY">
         </div>
         <div class="field" data-show="*:journal">
           <label for="f-volume">Volume <span class="src" data-src="volume"></span></label>
@@ -209,11 +219,11 @@
           <label for="f-pages">Pages <span class="src" data-src="pages"></span></label>
           <input type="text" id="f-pages" name="pages" placeholder="e.g. 45-67">
         </div>
-        <div class="field" data-show="*:journal">
+        <div class="field" data-show="*:journal,book,report">
           <label for="f-doi">DOI <span class="src" data-src="doi"></span></label>
           <input type="text" id="f-doi" name="doi" placeholder="10.xxxx/…">
         </div>
-        <div class="field full">
+        <div class="field full" data-show="*:webpage,article,blog,journal,wiki,report,video">
           <label for="f-url"><span>URL <a id="open-page" target="_blank" rel="noopener noreferrer" hidden>open the page to compare ↗</a></span> <span class="src" data-src="url"></span></label>
           <input type="text" id="f-url" name="url">
         </div>
@@ -221,12 +231,12 @@
           <label for="f-permalink">Permanent link (archived version) <span class="src" data-src="permalink"></span></label>
           <input type="text" id="f-permalink" name="permalink">
         </div>
-        <div class="field" data-show="mla8:*;mla9:*;apa6:webpage,blog,wiki">
+        <div class="field" data-show="mla8:webpage,article,blog,journal,wiki,report,video;mla9:webpage,article,blog,journal,wiki,report,video;apa6:webpage,blog,wiki">
           <label for="f-accessed"><span id="accessed-label">Accessed</span></label>
           <input type="text" id="f-accessed" name="accessed" placeholder="YYYY-MM-DD">
           <div class="help" id="accessed-help"></div>
         </div>
-        <div class="field" data-show="mla9:*" style="align-self:center">
+        <div class="field" data-show="mla9:webpage,article,blog,journal,wiki,report,video" style="align-self:center">
           <label class="check"><input type="checkbox" id="f-include-accessed" name="includeAccessed"> Add access date even though the page has a date</label>
         </div>
         <div class="field" data-show="apa6:webpage,blog" style="align-self:center">

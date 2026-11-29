@@ -1,18 +1,19 @@
 {
   "name": "citation-generator",
   "version": "1.0.0",
-  "description": "Paste a URL, get an MLA or APA citation (Rules for Writers MLA 8 / APA 6, or MLA 9 / APA 7).",
+  "description": "Paste a link, PDF, video, book ISBN, or DOI; get an MLA or APA citation (Rules for Writers MLA 8 / APA 6, or MLA 9 / APA 7). Includes a punctuation checker and a proofreader.",
   "type": "module",
   "private": true,
   "engines": {
-    "node": ">=18"
+    "node": "22.x"
   },
   "scripts": {
     "start": "node local-server.js",
-    "test": "node test/unit.mjs && node test/punctuation.mjs && node test/proofread.mjs",
+    "test": "node test/unit.mjs && node test/documents.mjs && node test/punctuation.mjs && node test/proofread.mjs",
     "samples": "node test/samples.mjs"
   },
   "dependencies": {
-    "cheerio": "^1.2.0"
+    "cheerio": "^1.2.0",
+    "pdfjs-dist": "6.5.438"
   }
 }

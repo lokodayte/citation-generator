@@ -1,7 +1,8 @@
 # Citation Generator
 
-Paste a URL (or a DOI), pick a style, and get a formatted citation you can copy with one
-click. Italics are kept when you paste it into Word or Google Docs.
+Paste a link, a DOI, or an ISBN, pick a style, and get a formatted citation you can copy with one
+click. Italics are kept when you paste it into Word or Google Docs. It works with web pages, PDFs,
+Word and PowerPoint files, online videos (YouTube, Vimeo, TED), books, and journal articles.
 
 | Style | Follows |
 |---|---|
@@ -118,7 +119,11 @@ node test/samples.mjs https://example.com/some-article   # try your own URLs
 public/index.html, app.js   single-page UI (editable form, live preview, copy)
 public/format.js            MLA 8 / APA 6 / MLA 9 / APA 7 formatting, shared by the browser and Node
 public/punctuation.js       punctuation rules (browser only); public/checker.js is its page
-lib/extract.js              fetches the page, extracts metadata, CrossRef lookup
+lib/extract.js              fetches the page or file, extracts metadata, CrossRef lookup
+lib/page.js                 reads a web page's details (structured data and the visible page)
+lib/pdf.js, lib/office.js   read PDFs (with Mozilla's PDF.js) and Word/PowerPoint files
+lib/document.js             turns a document's properties and first page into citation details
+lib/sites.js                videos, books, PubMed/PMC, JSTOR, arXiv: their official data sources
 local-server.js             local server (not used on Vercel): serves public/ and GET /api/extract?url=...
 api/extract.js              the same endpoint as a Vercel serverless function
 lib/handler.js              request handling shared by both
@@ -142,6 +147,41 @@ visible page (the headline, the byline, the date under the headline), and the tw
 Nothing is guessed. A missing field stays empty and is marked **not found** in the form. Every field
 is editable, and the form shows where each value came from.
 
+### PDFs, Word and PowerPoint files
+
+A document's built-in properties are often wrong: "Author" is usually whoever last saved the file
+("Administrator"), and "Title" can be a file name. So a property is used only when the same words are
+printed in the document. Otherwise:
+
+- **DOI** in the link, the file's properties, or the first pages → the CrossRef record.
+- **Title:** the largest text on the first page (Word: the paragraph styled "Title").
+- **Authors:** a "By …" line on the first page, or the author property if those names are printed.
+- **Date:** a date printed on the first page ("For release December 11, 2023", "July 2021"); dates
+  inside sentences or labeled "data as of", "accessed", and so on are skipped. If none is printed,
+  the file's creation date is used, with a warning to check it.
+- **Publisher:** the name of the website the file is on (from its home page).
+
+Small files are downloaded whole (up to 30 MB). For larger PDFs on servers that allow it, PDF.js
+reads only the parts it needs. arXiv and NBER PDF links go to the paper's abstract page, and bioRxiv
+and medRxiv to the article page, which carry full metadata.
+
+### Videos, books, and article databases
+
+| Link | Data source |
+|---|---|
+| YouTube (watch, youtu.be, Shorts) | YouTube's oEmbed data (title, channel) and the video page (upload date) |
+| Vimeo | Vimeo's oEmbed data (title, account, upload date) |
+| TED talks on ted.com | the talk page (speaker, title); TED Conferences as APA publisher |
+| ISBN, Amazon book links (ISBN-10), Open Library | Open Library, the Internet Archive's library catalog |
+| Google Books | the page's "About this edition" details, plus Open Library for the city |
+| PubMed, PubMed Central | NCBI E-utilities and ID converter → the DOI → CrossRef |
+| JSTOR stable links | the JSTOR DOI (`10.2307/…`) → CrossRef |
+| X, Instagram, Facebook, TikTok, Threads, LinkedIn, Reddit | these block other websites; the app says so, and the form is ready to fill in by hand |
+| Image, audio, and video files | no details inside them; the app asks for the page where the file appears |
+
+Pages that answer with a robot check ("Verify to continue", "Cookies must be enabled", "Client
+Challenge") are recognized and never used as a title.
+
 ### When a site refuses the request
 
 Some sites (NYT, Politico, Britannica, Johns Hopkins, APA, ...) refuse automated requests. The app does
@@ -153,8 +193,8 @@ not try to get past those blocks. It has two honest alternatives:
    have already opened. It sends the page's metadata and the start of its text to this app in the URL's
    `#fragment` and then by POST to `/api/extract`. Nothing is stored.
 
-Other failures appear as a clear message: 404, rate limiting, timeout, DNS error, PDF links. The form
-stays usable so the details can be entered by hand.
+Other failures appear as a clear message: 404, rate limiting, timeout, DNS error, damaged or
+password-protected PDFs. The form stays usable so the details can be entered by hand.
 
 ## Formatting rules implemented
 
@@ -180,6 +220,19 @@ stays usable so the details can be entered by hand.
 | Access date | Only when there's no date, unless you tick the box to add it | — |
 | Wiki | Includes the publisher (Wikimedia Foundation) | Permanent link to the revision |
 
+### Reports and PDFs, books, videos (all four styles)
+
+Formats follow the MLA Style Center ("How do I cite a company's report?", "How does citing a
+stand-alone PDF differ…", "How do I cite YouTube videos?", "Which element … applies to the
+uploader"), APA Style's reference examples (report, book, YouTube, TED Talk), and the APA Style
+Blog's 6th-edition YouTube guidance. The unit tests reproduce those published examples exactly.
+
+| | MLA 8 / MLA 9 | APA 7 | APA 6 |
+|---|---|---|---|
+| Report or PDF | `Author. *Title*. Publisher, Date, URL.` (MLA 9: an organization that is also the publisher is skipped) | `Author. (Year). *Title*. Publisher. URL` (publisher left out when it is the author) | `Author. (Year). *Title*. Retrieved from Publisher website: URL` |
+| Book | `Author. *Title*. Publisher, Year.` | `Author. (Year). *Title*. Publisher.` | `Author. (Year). *Title*. City, ST: Publisher.` |
+| Video | `“Title.” *YouTube*, uploaded by Channel, Date, URL.` (title copied exactly) | `Channel. (Year, Month Day). *Title* [Video]. YouTube. URL` · TED site: `Speaker. (Year, Month). *Title* [Video]. TED Conferences. URL` | `Channel. (Year, Month Day). *Title* [Video file]. Retrieved from URL` |
+
 ## Limitations (check the output)
 
 No automatic tool can be perfect, because pages sometimes publish wrong or incomplete details. Compare
@@ -195,7 +248,13 @@ warnings are there for that.
   (italic publication name). It formats articles on news *websites* such as CNN or BBC News as web
   pages (italic title). The app picks a type automatically; change **Source type** if it guessed wrong.
 - **Source types.** Supported: web pages, news/magazine articles, blog posts, journal articles,
-  and wiki entries. Books, chapters, videos, and similar sources aren't formatted specially.
+  wiki entries, reports and PDF documents, books, and online videos. Book chapters, social media
+  posts, images, and podcasts aren't formatted specially; choose the closest type and check the result.
+- **Read from a document's first page.** For a PDF without a DOI, the title, authors, and date come
+  from its first page. Scanned PDFs (images of pages) have no text to read, and unusual layouts can
+  confuse the "largest text" rule, so compare with the document.
+- **Books** are cited as print books; library catalogs sometimes give a reprint year. Use the year on
+  the copyright page of the edition you read.
 - **DOIs registered outside CrossRef** (for example DataCite datasets) fall back to the landing page's metadata.
 - **Things the app can't know.** For example: a newspaper's city in brackets when it isn't in the name
   (MLA, RfW item 15), a journal's season ("Fall 2015"), or whether an APA 6 home-page URL really is the

@@ -451,6 +451,54 @@ test('RfW MLA web source uses the update date; news keeps publication date; APA 
   assert.match(md({ ...base, type: 'webpage' }, 'apa6'), /\(2020, January 2\)/);
 });
 
+/* ------------- reports, books, videos: the official examples, reproduced exactly */
+
+const cite = (d, style) => toMarkdown(formatCitation(d, style));
+
+test('MLA report with authors (MLA Style Center, “How do I cite a company’s report?”)', () => {
+  const d = { type: 'report', authors: [P('Catherine', 'Powell'), P('Ann Mei', 'Chang')], title: 'Women in Tech as a Driver for Growth in Emerging Economies',
+    publisher: 'Council on Foreign Relations Press', date: { year: 2016, month: 7 }, url: 'https://www.cfr.org/technology-and-science/women-tech-driver-growth-emerging-economies/p38097' };
+  const want = 'Powell, Catherine, and Ann Mei Chang. *Women in Tech as a Driver for Growth in Emerging Economies*. Council on Foreign Relations Press, July 2016, www.cfr.org/technology-and-science/women-tech-driver-growth-emerging-economies/p38097.';
+  assert.equal(cite(d, 'mla9'), want);
+  assert.equal(cite(d, 'mla8'), want);
+});
+test('MLA 9 report by an organization that published it starts with the title', () => {
+  const d = { type: 'report', authors: [{ name: 'National Endowment for the Arts' }], title: 'Reading at Risk: A Survey of Literary Reading in America',
+    publisher: 'National Endowment for the Arts', date: { year: 2004, month: 6 } };
+  assert.equal(cite(d, 'mla9'), '*Reading at Risk: A Survey of Literary Reading in America*. National Endowment for the Arts, June 2004.');
+});
+test('MLA YouTube video (MLA Style Center examples)', () => {
+  const v = { type: 'video', authors: [], title: 'Capybara Eat Huge Pumpkin', container: 'YouTube', uploader: 'Alex Smith', date: { year: 2021, month: 1, day: 12 }, url: 'https://www.youtube.com/watch?v=8YNwxZnABzA' };
+  assert.equal(cite(v, 'mla9'), '“Capybara Eat Huge Pumpkin.” *YouTube*, uploaded by Alex Smith, 12 Jan. 2021, www.youtube.com/watch?v=8YNwxZnABzA.');
+  const w = { type: 'video', authors: [], title: '2016 MLA-Prize-Winning Publications', container: 'YouTube', uploader: 'ModernLanguageAssoc', date: { year: 2017, month: 1, day: 18 }, url: 'https://www.youtube.com/watch?v=zKROuhFF9dU' };
+  assert.equal(cite(w, 'mla8'), '“2016 MLA-Prize-Winning Publications.” *YouTube*, uploaded by ModernLanguageAssoc, 18 Jan. 2017, www.youtube.com/watch?v=zKROuhFF9dU.');
+});
+test('APA 7 YouTube video and TED Talk (APA Style reference examples)', () => {
+  const v = { type: 'video', authors: [], title: 'Soft robotic gripper for jellyfish', container: 'YouTube', uploader: 'Harvard University', date: { year: 2019, month: 8, day: 28 }, url: 'https://www.youtube.com/watch?v=guRoWTYfxMs' };
+  assert.equal(cite(v, 'apa7'), 'Harvard University. (2019, August 28). *Soft robotic gripper for jellyfish* [Video]. YouTube. https://www.youtube.com/watch?v=guRoWTYfxMs');
+  assert.equal(cite(v, 'apa6'), 'Harvard University. (2019, August 28). *Soft robotic gripper for jellyfish* [Video file]. Retrieved from https://www.youtube.com/watch?v=guRoWTYfxMs');
+  const t = { type: 'video', authors: [P('Amy', 'Cuddy')], title: 'Your body language may shape who you are', container: 'TED', publisher: 'TED Conferences', date: { year: 2012, month: 6 }, url: 'https://www.ted.com/talks/amy_cuddy_your_body_language_may_shape_who_you_are' };
+  assert.equal(cite(t, 'apa7'), 'Cuddy, A. (2012, June). *Your body language may shape who you are* [Video]. TED Conferences. https://www.ted.com/talks/amy_cuddy_your_body_language_may_shape_who_you_are');
+});
+test('APA 7 report with authors (APA Style reference examples)', () => {
+  const d = { type: 'report', authors: [P('P.', 'Baral'), P('M.', 'Larsen'), P('M.', 'Archer')], title: 'Does money grow on trees? Restoration financing in Southeast Asia',
+    publisher: 'Atlantic Council', date: { year: 2019 }, url: 'https://www.atlanticcouncil.org/in-depth-research-reports/report/does-money-grow-on-trees-restoring-financing-in-southeast-asia/' };
+  assert.equal(cite(d, 'apa7'), 'Baral, P., Larsen, M., & Archer, M. (2019). *Does money grow on trees? Restoration financing in Southeast Asia*. Atlantic Council. https://www.atlanticcouncil.org/in-depth-research-reports/report/does-money-grow-on-trees-restoring-financing-in-southeast-asia/');
+  assert.equal(cite(d, 'apa6'), 'Baral, P., Larsen, M., & Archer, M. (2019). *Does money grow on trees? Restoration financing in Southeast Asia*. Retrieved from Atlantic Council website: https://www.atlanticcouncil.org/in-depth-research-reports/report/does-money-grow-on-trees-restoring-financing-in-southeast-asia/');
+});
+test('APA report by the organization that published it: publisher left out', () => {
+  const d = { type: 'report', authors: [{ name: 'World Health Organization' }], title: 'Mental health policy, plans and programmes', publisher: 'World Health Organization', date: { year: 2005 }, url: 'https://www.who.int/x.pdf' };
+  assert.equal(cite(d, 'apa7'), 'World Health Organization. (2005). *Mental health policy, plans and programmes*. https://www.who.int/x.pdf');
+});
+test('books (APA Style book examples; MLA template)', () => {
+  const b = { type: 'book', authors: [P('Robert M.', 'Sapolsky')], title: 'Behave: The biology of humans at our best and worst', publisher: 'Penguin Books', date: { year: 2017, month: 5, day: 2 }, url: 'https://openlibrary.org/isbn/9781594205071' };
+  assert.equal(cite(b, 'apa7'), 'Sapolsky, R. M. (2017). *Behave: The biology of humans at our best and worst*. Penguin Books.');
+  assert.equal(cite({ ...b, location: 'New York, NY' }, 'apa6'), 'Sapolsky, R. M. (2017). *Behave: The biology of humans at our best and worst*. New York, NY: Penguin Books.');
+  const m = { ...b, title: 'Behave: The Biology of Humans at Our Best and Worst' };
+  assert.equal(cite(m, 'mla9'), 'Sapolsky, Robert M. *Behave: The Biology of Humans at Our Best and Worst*. Penguin Books, 2017.');
+  assert.equal(cite(m, 'mla8'), 'Sapolsky, Robert M. *Behave: The Biology of Humans at Our Best and Worst*. Penguin Books, 2017.');
+});
+
 function toText(segs) { return segs.map(s => s.text).join(''); }
 
 console.log(`${passed} tests passed${process.exitCode ? ', some FAILED' : ''}`);

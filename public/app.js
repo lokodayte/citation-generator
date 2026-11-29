@@ -114,7 +114,8 @@ function load({ fields, sources, warnings, hints }) {
   state.hints = hints || [];
   state.rawTitle = fields.title || '';
   for (const fam of ['mla', 'apa']) {
-    const t = convertTitle(state.rawTitle, fam, state.hints);
+    // MLA copies a video's title exactly as the site shows it (MLA Style Center).
+    const t = fields.type === 'video' && fam === 'mla' ? { text: state.rawTitle, changed: false } : convertTitle(state.rawTitle, fam, state.hints);
     state.titles[fam] = t.text;
     state.recased[fam] = t.changed;
     state.edited[fam] = false;
@@ -123,6 +124,8 @@ function load({ fields, sources, warnings, hints }) {
   f('authors').value = (fields.authors || []).map(authorToLine).join('\n');
   f('container').value = fields.container || '';
   f('publisher').value = fields.publisher || '';
+  f('uploader').value = fields.uploader || '';
+  f('location').value = fields.location || '';
   f('date').value = dateToInput(parseDate(fields.date));
   f('updated').value = dateToInput(parseDate(fields.updated));
   f('volume').value = fields.volume || '';
@@ -157,6 +160,8 @@ function readForm() {
     title: state.titles[styleFamily(state.style)].trim(),
     container: f('container').value.trim(),
     publisher: f('publisher').value.trim(),
+    uploader: f('uploader').value.trim(),
+    location: f('location').value.trim(),
     date: parseDate(f('date').value),
     updated: parseDate(f('updated').value),
     volume: f('volume').value.trim(),
@@ -184,7 +189,12 @@ function render() {
       return (s === '*' || s === style || s === fam) && (types === '*' || types.split(',').includes(d.type));
     });
   }
-  $('#container-label').textContent = { journal: 'Journal name', article: 'Newspaper / magazine name', blog: 'Blog name', wiki: 'Wiki name', webpage: 'Website name' }[d.type];
+  $('#container-label').textContent = { journal: 'Journal name', article: 'Newspaper / magazine name', blog: 'Blog name', wiki: 'Wiki name', webpage: 'Website name', video: 'Video site (YouTube, Vimeo, TED…)' }[d.type] || 'Website name';
+  $('#date-label').textContent = d.type === 'book' ? 'Year published' : d.type === 'video' ? 'Uploaded' : 'Published';
+  $('#publisher-help').textContent = d.type === 'book' ? 'From the title page (MLA drops words like “Inc.”).'
+    : d.type === 'report' ? 'The organization that published it.'
+    : d.type === 'video' ? 'APA: only for a TED Talk on TED’s site (TED Conferences).'
+    : 'MLA omits it when it matches the website name.';
   $('#title-label').textContent = fam === 'apa' ? 'Title (sentence case)' : 'Title (title case)';
   $('#out-label').textContent = `${STYLES[style].name} — ${fam === 'apa' ? 'reference list entry' : 'Works Cited entry'}`;
   $('#accessed-label').textContent = fam === 'apa' ? 'Retrieved' : 'Accessed (used only if there’s no date)';

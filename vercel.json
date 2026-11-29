@@ -4,7 +4,7 @@
   "outputDirectory": "public",
   "functions": {
     "api/extract.js": {
-      "maxDuration": 40,
+      "maxDuration": 60,
       "includeFiles": "public/format.js"
     }
   }

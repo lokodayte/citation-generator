@@ -9,7 +9,7 @@ const form = $('#fields');
 const f = name => form.elements[name];
 
 const state = {
-  style: 'mla8',
+  style: 'mla9',
   sources: {},
   warnings: [],
   hints: [],
@@ -135,9 +135,7 @@ function load({ fields, sources, warnings, hints }) {
   f('container').value = fields.container || '';
   f('publisher').value = fields.publisher || '';
   f('uploader').value = fields.uploader || '';
-  f('location').value = fields.location || '';
   f('date').value = dateToInput(parseDate(fields.date));
-  f('updated').value = dateToInput(parseDate(fields.updated));
   f('volume').value = fields.volume || '';
   f('issue').value = fields.issue || '';
   f('pages').value = fields.pages || '';
@@ -171,9 +169,7 @@ function readForm() {
     container: f('container').value.trim(),
     publisher: f('publisher').value.trim(),
     uploader: f('uploader').value.trim(),
-    location: f('location').value.trim(),
     date: parseDate(f('date').value),
-    updated: parseDate(f('updated').value),
     volume: f('volume').value.trim(),
     issue: f('issue').value.trim(),
     pages: f('pages').value.trim(),
@@ -183,7 +179,6 @@ function readForm() {
     permalink: f('permalink').value.trim(),
     accessed: parseDate(f('accessed').value),
     includeAccessed: f('includeAccessed').checked,
-    includeRetrieved: f('includeRetrieved').checked,
   };
 }
 
@@ -207,15 +202,11 @@ function render() {
     : 'MLA omits it when it matches the website name.';
   $('#title-label').textContent = fam === 'apa' ? 'Title (sentence case)' : 'Title (title case)';
   $('#out-label').textContent = `${STYLES[style].name} — ${fam === 'apa' ? 'reference list entry' : 'Works Cited entry'}`;
-  $('#accessed-label').textContent = fam === 'apa' ? 'Retrieved' : 'Accessed (used only if there’s no date)';
 
   const dateRaw = f('date').value.trim();
   $('#date-help').textContent = dateRaw && !d.date ? 'Couldn’t read this date — use YYYY-MM-DD, YYYY-MM or YYYY.' : '';
   $('#date-help').className = 'help' + (dateRaw && !d.date ? ' bad' : '');
   const accRaw = f('accessed').value.trim();
-  const updRaw = f('updated').value.trim();
-  $('#updated-help').textContent = updRaw && !d.updated ? 'Couldn’t read this date.' : '';
-  $('#updated-help').className = 'help' + (updRaw && !d.updated ? ' bad' : '');
   const open = $('#open-page');
   open.hidden = !/^https?:\/\//i.test(d.url);
   if (!open.hidden) open.href = d.url;
@@ -287,7 +278,8 @@ $('#copy').addEventListener('click', async () => {
 
 // Remember the style choice between visits.
 try {
-  const saved = localStorage.getItem('citation-style');
+  // MLA 8 and APA 6 were removed: an old saved choice moves to the current edition.
+  const saved = { mla8: 'mla9', apa6: 'apa7' }[localStorage.getItem('citation-style')] || localStorage.getItem('citation-style');
   if (STYLES[saved]) {
     document.querySelector(`input[name=style][value=${saved}]`).checked = true;
     state.style = saved;

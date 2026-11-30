@@ -1,6 +1,5 @@
 // Runs the extractor + formatter on real URLs and prints MLA and APA output.
-// Usage: node test/samples.mjs [--all] [url ...]   (italics shown as *asterisks*)
-// Prints the Rules for Writers styles (MLA 8, APA 6); --all adds MLA 9 and APA 7.
+// Usage: node test/samples.mjs [url ...]   (italics shown as *asterisks*)
 import { extractCitation } from '../lib/extract.js';
 import { convertTitle, formatCitation, styleNotes, toMarkdown, todayDate } from '../public/format.js';
 
@@ -15,7 +14,7 @@ const DEFAULT_URLS = [
 ];
 
 const args = process.argv.slice(2);
-const styles = args.includes('--all') ? ['mla8', 'apa6', 'mla9', 'apa7'] : ['mla8', 'apa6'];
+const styles = ['mla9', 'apa7'];
 const given = args.filter(a => a !== '--all');
 const urls = given.length ? given : DEFAULT_URLS;
 

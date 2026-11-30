@@ -135,47 +135,46 @@ test('missing fields stay empty (nothing invented)', () => {
   assert.equal(r.fields.container, undefined);
 });
 
-/* ---- Rules for Writers, 9th ed.: each expected string is the book's own model ---- */
+/* ---- common source types in MLA 9 and APA 7 ---- */
 
 const md = (d, style) => toMarkdown(formatCitation(d, style));
 const today = { year: 2016, month: 3, day: 22 };
 
-test('RfW MLA wiki entry (56b item 23): no publisher, no access date when dated', () => {
+test('MLA wiki entry: wiki name, publisher without “Inc.”, no access date when dated', () => {
   const d = { type: 'wiki', authors: [], title: 'House Music', container: 'Wikipedia', publisher: 'Wikimedia Foundation, Inc.',
     date: { year: 2015, month: 11, day: 16 }, url: 'https://en.wikipedia.org/wiki/House_music', accessed: today };
-  assert.equal(md(d, 'mla8'), '“House Music.” *Wikipedia*, 16 Nov. 2015, en.wikipedia.org/wiki/House_music.');
+  assert.equal(md(d, 'mla9'), '“House Music.” *Wikipedia*, Wikimedia Foundation, 16 Nov. 2015, en.wikipedia.org/wiki/House_music.');
 });
 
-test('RfW MLA work from a website (item 36): author, site, date, URL', () => {
+test('MLA work from a website: author, site, date, URL (publisher = site is left out)', () => {
   const d = { type: 'webpage', authors: [P('Sean', 'Gallagher')], title: 'The Last Nomads of the Tibetan Plateau',
     container: 'Pulitzer Center on Crisis Reporting', publisher: 'Pulitzer Center on Crisis Reporting',
     date: { year: 2012, month: 10, day: 25 }, url: 'http://pulitzercenter.org/reporting/china-glaciers', accessed: today };
-  assert.equal(md(d, 'mla8'), 'Gallagher, Sean. “The Last Nomads of the Tibetan Plateau.” *Pulitzer Center on Crisis Reporting*, 25 Oct. 2012, pulitzercenter.org/reporting/china-glaciers.');
+  assert.equal(md(d, 'mla9'), 'Gallagher, Sean. “The Last Nomads of the Tibetan Plateau.” *Pulitzer Center on Crisis Reporting*, 25 Oct. 2012, pulitzercenter.org/reporting/china-glaciers.');
 });
 
-test('RfW MLA undated web page (item 36): publisher, then access date', () => {
+test('MLA undated web page: publisher, then access date', () => {
   const d = { type: 'webpage', authors: [], title: 'Social and Historical Context: Vitality',
     container: 'Arapesh Grammar and Digital Language Archive Project', publisher: 'Institute for Advanced Technology in the Humanities',
     date: null, url: 'http://www.arapesh.org/socio_historical_context_vitality.php', accessed: today };
-  assert.equal(md(d, 'mla8'), '“Social and Historical Context: Vitality.” *Arapesh Grammar and Digital Language Archive Project*, Institute for Advanced Technology in the Humanities, www.arapesh.org/socio_historical_context_vitality.php. Accessed 22 Mar. 2016.');
+  assert.equal(md(d, 'mla9'), '“Social and Historical Context: Vitality.” *Arapesh Grammar and Digital Language Archive Project*, Institute for Advanced Technology in the Humanities, www.arapesh.org/socio_historical_context_vitality.php. Accessed 22 Mar. 2016.');
 });
 
-test('RfW MLA blog post (item 37): includes the blog publisher', () => {
+test('MLA blog post: includes the blog publisher', () => {
   const d = { type: 'blog', authors: [P('Emily', 'Eakin')], title: 'Cloud Atlas’s Theory of Everything', container: 'NYR Daily',
     publisher: 'NYREV', date: { year: 2012, month: 11, day: 2 }, url: 'http://www.nybooks.com/daily/2012/11/02/ken-wilber-cloud-atlas', accessed: today };
-  assert.equal(md(d, 'mla8'), 'Eakin, Emily. “Cloud Atlas’s Theory of Everything.” *NYR Daily*, NYREV, 2 Nov. 2012, www.nybooks.com/daily/2012/11/02/ken-wilber-cloud-atlas.');
+  assert.equal(md(d, 'mla9'), 'Eakin, Emily. “Cloud Atlas’s Theory of Everything.” *NYR Daily*, NYREV, 2 Nov. 2012, www.nybooks.com/daily/2012/11/02/ken-wilber-cloud-atlas.');
 });
 
-test('RfW MLA journal article with DOI (items 12–13): doi: prefix', () => {
+test('MLA journal article with a DOI: https://doi.org/ (MLA 9, 2.6.1)', () => {
   const d = { type: 'journal', authors: [P('Joseph', 'Turner')], title: 'Sir Gawain and the Green Knight and the History of Medieval Rhetoric',
     container: 'Rhetoric Review', volume: '31', issue: '4', pages: '371-388', doi: '10.1080/07350198.2012.711196',
     date: { year: 2012, month: 8, day: 17 }, url: 'https://www.tandfonline.com/doi/x', accessed: today };
-  assert.equal(md(d, 'mla8'), 'Turner, Joseph. “Sir Gawain and the Green Knight and the History of Medieval Rhetoric.” *Rhetoric Review*, vol. 31, no. 4, 17 Aug. 2012, pp. 371-88, doi:10.1080/07350198.2012.711196.');
+  assert.equal(md(d, 'mla9'), 'Turner, Joseph. “Sir Gawain and the Green Knight and the History of Medieval Rhetoric.” *Rhetoric Review*, vol. 31, no. 4, 17 Aug. 2012, pp. 371-88, https://doi.org/10.1080/07350198.2012.711196.');
 });
 
-test('RfW MLA organization author is kept (item 4); MLA 9 starts with the title', () => {
+test('MLA work by an organization that is also the publisher starts with the title', () => {
   const d = { ...web, authors: [{ name: 'World Health Organization' }], container: 'World Health Organization', date: { year: 2024, month: 1, day: 2 } };
-  assert.match(md(d, 'mla8'), /^World Health Organization\. “Example page\.”/);
   assert.match(md(d, 'mla9'), /^“Example page\.”/);
 });
 
@@ -190,42 +189,41 @@ test('MLA title case: last word of a title before a subtitle is capitalized', ()
   assert.equal(titleCase('what it comes down to: a guide'), 'What It Comes Down To: A Guide');
 });
 
-test('RfW APA eight or more authors (61b item 3): first six, ..., last', () => {
+test('APA journal article with eight authors: all are listed (APA 7, 9.8)', () => {
   const names = [['S. J.', 'Datta'], ['C.', 'Khumnoon'], ['Z. H.', 'Lee'], ['W. K.', 'Moon'], ['S.', 'Docao'], ['T. H.', 'Nguyen'], ['X.', 'Seventh'], ['K. B.', 'Yoon']];
   const d = { type: 'journal', authors: names.map(([g, f]) => P(g, f)), title: 'CO2 capture from humid flue gases and humid atmosphere using a microporous coppersilicate',
     container: 'Science', volume: '350', pages: '302-306', doi: '10.1126/science.aab1680', date: { year: 2015, month: 10, day: 16 } };
-  assert.equal(md(d, 'apa6'), 'Datta, S. J., Khumnoon, C., Lee, Z. H., Moon, W. K., Docao, S., Nguyen, T. H., ... Yoon, K. B. (2015). CO2 capture from humid flue gases and humid atmosphere using a microporous coppersilicate. *Science, 350*, 302–306. https://doi.org/10.1126/science.aab1680');
-  assert.match(apaAuthors(people(7), 6), /, & Family7, G\.$/);
+  assert.equal(md(d, 'apa7'), 'Datta, S. J., Khumnoon, C., Lee, Z. H., Moon, W. K., Docao, S., Nguyen, T. H., Seventh, X., & Yoon, K. B. (2015). CO2 capture from humid flue gases and humid atmosphere using a microporous coppersilicate. *Science, 350*, 302–306. https://doi.org/10.1126/science.aab1680');
 });
 
-test('RfW APA newspaper on the web (item 13b): home page URL', () => {
+test('APA newspaper article online: newspaper name, then the article URL', () => {
   const d = { type: 'article', authors: [P('K.', 'Roberson')], title: 'Innovation helps address nurse shortage', container: 'Des Moines Register',
     date: { year: 2015, month: 5, day: 3 }, url: 'http://www.desmoinesregister.com/story/news/health/2015/05/03/nurse/26834011/' };
-  assert.equal(md(d, 'apa6'), 'Roberson, K. (2015, May 3). Innovation helps address nurse shortage. *Des Moines Register*. Retrieved from http://www.desmoinesregister.com/');
+  assert.equal(md(d, 'apa7'), 'Roberson, K. (2015, May 3). Innovation helps address nurse shortage. *Des Moines Register*. http://www.desmoinesregister.com/story/news/health/2015/05/03/nurse/26834011/');
 });
 
-test('RfW APA document from a website (item 34): organization author', () => {
+test('APA web page by an organization: site name left out when it is the author', () => {
   const d = { type: 'webpage', authors: [{ name: 'Centers for Disease Control and Prevention' }], title: 'Concussion in winter sports',
     container: 'Centers for Disease Control and Prevention', date: { year: 2012, month: 12, day: 10 }, url: 'http://www.cdc.gov/Features/HockeyConcussions/index.html' };
-  assert.equal(md(d, 'apa6'), 'Centers for Disease Control and Prevention. (2012, December 10). *Concussion in winter sports*. Retrieved from http://www.cdc.gov/Features/HockeyConcussions/index.html');
+  assert.equal(md(d, 'apa7'), 'Centers for Disease Control and Prevention. (2012, December 10). *Concussion in winter sports*. http://www.cdc.gov/Features/HockeyConcussions/index.html');
 });
 
-test('RfW APA document from a website (item 34): publisher in retrieval statement', () => {
+test('APA web page by people: site name after the title', () => {
   const d = { type: 'webpage', authors: [P('M.', 'Badrunnesha'), P('C.', 'Kwauk')], title: 'Improving the quality of girls’ education in madrasa in Bangladesh',
     container: 'Brookings Institution', date: { year: 2015, month: 12 }, url: 'http://www.brookings.edu/research/papers/2015/12/05-bangladesh' };
-  assert.equal(md(d, 'apa6'), 'Badrunnesha, M., & Kwauk, C. (2015, December). *Improving the quality of girls’ education in madrasa in Bangladesh*. Retrieved from Brookings Institution website: http://www.brookings.edu/research/papers/2015/12/05-bangladesh');
+  assert.equal(md(d, 'apa7'), 'Badrunnesha, M., & Kwauk, C. (2015, December). *Improving the quality of girls’ education in madrasa in Bangladesh*. Brookings Institution. http://www.brookings.edu/research/papers/2015/12/05-bangladesh');
 });
 
-test('RfW APA blog post (item 36): [Blog post] label', () => {
+test('APA blog post: formatted like a periodical article (APA 7, 10.1)', () => {
   const d = { type: 'blog', authors: [P('M.', 'Costandi')], title: 'Why brain scans aren’t always what they seem', container: 'Neurophilosophy',
     date: { year: 2015, month: 4, day: 9 }, url: 'http://www.theguardian.com/science/neurophilosophy/2015/apr/09/bold-assumptions-fmri' };
-  assert.equal(md(d, 'apa6'), 'Costandi, M. (2015, April 9). Why brain scans aren’t always what they seem [Blog post]. Retrieved from http://www.theguardian.com/science/neurophilosophy/2015/apr/09/bold-assumptions-fmri');
+  assert.equal(md(d, 'apa7'), 'Costandi, M. (2015, April 9). Why brain scans aren’t always what they seem. *Neurophilosophy*. http://www.theguardian.com/science/neurophilosophy/2015/apr/09/bold-assumptions-fmri');
 });
 
-test('RfW APA wiki entry (item 19b): In Wiki, retrieval date', () => {
+test('APA wiki entry: “In” the wiki name', () => {
   const d = { type: 'wiki', authors: [], title: 'Actor-network theory (ANT)', container: 'STS wiki', date: { year: 2011, month: 2, day: 22 },
     url: 'http://www.stswiki.org/index.php?title=Actor-network_theory', accessed: { year: 2015, month: 12, day: 10 } };
-  assert.equal(md(d, 'apa6'), 'Actor-network theory (ANT). (2011, February 22). In *STS wiki*. Retrieved December 10, 2015, from http://www.stswiki.org/index.php?title=Actor-network_theory');
+  assert.equal(md(d, 'apa7'), 'Actor-network theory (ANT). (2011, February 22). In *STS wiki*. http://www.stswiki.org/index.php?title=Actor-network_theory');
 });
 
 /* ---- reading authors, dates and titles from pages ---- */
@@ -383,23 +381,20 @@ test('a byline stops at the date or job title printed after it', () => {
   assert.deepEqual(read('By Mary May'), ['May, Mary']);
 });
 
-test('a found date means no access date, in MLA 8 and MLA 9', () => {
+test('MLA: a found date means no access date unless asked for', () => {
   const dated = { ...web, date: { year: 2026, month: 2, day: 24 }, includeAccessed: false };
-  assert.doesNotMatch(md(dated, 'mla8'), /Accessed/);
   assert.doesNotMatch(md(dated, 'mla9'), /Accessed/);
-  assert.match(md({ ...web, date: null, includeAccessed: false }, 'mla8'), /Accessed 8 Oct\. 2026\.$/);
   assert.match(md({ ...web, date: null, includeAccessed: false }, 'mla9'), /Accessed 8 Oct\. 2026\.$/);
   assert.match(md({ ...dated, includeAccessed: true }, 'mla9'), /Accessed/); // only if asked
-  assert.doesNotMatch(md({ ...dated, includeAccessed: true }, 'mla8'), /Accessed/);
 });
 
-test('URLs get break points only where the book allows, and stay clean', () => {
+test('URLs get break points only at allowed places, and stay clean', () => {
   const b = breakableUrl('www.unesco.org/en/why-it');
   assert.equal(b, 'www​.unesco​.org/​en/​why​-it');
   assert.equal(b.replace(/​/g, ''), 'www.unesco.org/en/why-it');
   assert.equal(breakableUrl('https://x.org').replace(/​/g, '|'), 'https://|x|.org');
   const d = { ...web, url: 'https://www.unesco.org/en/why-it', date: { year: 2026, month: 2, day: 24 } };
-  const segs = formatCitation(d, 'mla8');
+  const segs = formatCitation(d, 'mla9');
   const html = toClipboardHTML(segs);
   assert.match(html, /href="https:\/\/www\.unesco\.org\/en\/why-it"/);
   assert.match(html, /www​\.unesco/);
@@ -407,10 +402,10 @@ test('URLs get break points only where the book allows, and stay clean', () => {
   assert.match(html, /margin-left:36pt;text-indent:-36pt/);
 });
 
-test('a publisher similar to the site name is omitted (56b)', () => {
-  const d = { ...web, container: 'The National WWII Museum', publisher: 'The National World War II Museum', date: { year: 2024, month: 5, day: 7 }, url: 'https://x.org/holocaust' };
-  assert.equal(md(d, 'mla8'), '“Example page.” *The National WWII Museum*, 7 May 2024, x.org/holocaust.');
-  assert.match(md({ ...d, publisher: 'Fordham University' }, 'mla8'), /Fordham U,/);
+test('a publisher similar to the site name is omitted (MLA 9, 2.5.3)', () => {
+  const d = { ...web, container: 'The National WWII Museum', publisher: 'The National World War II Museum', date: { year: 2024, month: 5, day: 7 }, url: 'https://x.org/holocaust', includeAccessed: false };
+  assert.equal(md(d, 'mla9'), '“Example page.” *The National WWII Museum*, 7 May 2024, x.org/holocaust.');
+  assert.match(md({ ...d, publisher: 'Fordham University' }, 'mla9'), /Fordham U,/);
 });
 
 test('a website login in the hidden data is not an author', () => {
@@ -430,12 +425,12 @@ test('only an update date printed on the page counts', () => {
   assert.deepEqual(shown.fields.updated, { year: 2026, month: 7, day: 15 });
 });
 
-test('quoted words inside an MLA title take single quotation marks (RfW 56b)', () => {
+test('quoted words inside an MLA title take single quotation marks (MLA 9, 1.2.4)', () => {
   const d = { ...web, title: 'A "True Likeness": The Renaissance City Portrait', date: { year: 2012 } };
-  assert.match(md(d, 'mla8'), /^“A ‘True Likeness’: The Renaissance City Portrait\.” \*/);
-  assert.match(md({ ...d, title: 'On “Love”' }, 'mla8'), /^“On ‘Love\.’” \*/);
-  assert.match(md({ ...d, title: 'The Students’' }, 'mla8'), /^“The Students’\.” \*/); // an apostrophe, not a quotation
-  assert.match(md(d, 'apa6'), /A "True Likeness": The Renaissance/); // APA titles have no outer quotation marks
+  assert.match(md(d, 'mla9'), /^“A ‘True Likeness’: The Renaissance City Portrait\.” \*/);
+  assert.match(md({ ...d, title: 'On “Love”' }, 'mla9'), /^“On ‘Love\.’” \*/);
+  assert.match(md({ ...d, title: 'The Students’' }, 'mla9'), /^“The Students’\.” \*/); // an apostrophe, not a quotation
+  assert.match(md(d, 'apa7'), /A "True Likeness": The Renaissance/); // APA titles have no outer quotation marks
 });
 
 test('home pages are flagged', () => {
@@ -443,12 +438,10 @@ test('home pages are flagged', () => {
   assert.match(r.warnings.join(' '), /home or section page/);
 });
 
-test('RfW MLA web source uses the update date; news keeps publication date; APA keeps posting date', () => {
+test('the publication date is used even when the page was updated later', () => {
   const base = { authors: [], title: 'Page', container: 'Site', date: { year: 2020, month: 1, day: 2 }, updated: { year: 2024, month: 5, day: 6 }, url: 'https://x.org/p', accessed: today };
-  assert.match(md({ ...base, type: 'webpage' }, 'mla8'), /6 May 2024, x\.org\/p\.$/);
-  assert.match(md({ ...base, type: 'blog' }, 'mla8'), /6 May 2024/);
-  assert.match(md({ ...base, type: 'article' }, 'mla8'), /2 Jan\. 2020/);
-  assert.match(md({ ...base, type: 'webpage' }, 'apa6'), /\(2020, January 2\)/);
+  assert.match(md({ ...base, type: 'webpage' }, 'mla9'), /2 Jan\. 2020, x\.org\/p\.$/);
+  assert.match(md({ ...base, type: 'webpage' }, 'apa7'), /\(2020, January 2\)/);
 });
 
 /* ------------- reports, books, videos: the official examples, reproduced exactly */
@@ -460,7 +453,6 @@ test('MLA report with authors (MLA Style Center, “How do I cite a company’s 
     publisher: 'Council on Foreign Relations Press', date: { year: 2016, month: 7 }, url: 'https://www.cfr.org/technology-and-science/women-tech-driver-growth-emerging-economies/p38097' };
   const want = 'Powell, Catherine, and Ann Mei Chang. *Women in Tech as a Driver for Growth in Emerging Economies*. Council on Foreign Relations Press, July 2016, www.cfr.org/technology-and-science/women-tech-driver-growth-emerging-economies/p38097.';
   assert.equal(cite(d, 'mla9'), want);
-  assert.equal(cite(d, 'mla8'), want);
 });
 test('MLA 9 report by an organization that published it starts with the title', () => {
   const d = { type: 'report', authors: [{ name: 'National Endowment for the Arts' }], title: 'Reading at Risk: A Survey of Literary Reading in America',
@@ -471,12 +463,11 @@ test('MLA YouTube video (MLA Style Center examples)', () => {
   const v = { type: 'video', authors: [], title: 'Capybara Eat Huge Pumpkin', container: 'YouTube', uploader: 'Alex Smith', date: { year: 2021, month: 1, day: 12 }, url: 'https://www.youtube.com/watch?v=8YNwxZnABzA' };
   assert.equal(cite(v, 'mla9'), '“Capybara Eat Huge Pumpkin.” *YouTube*, uploaded by Alex Smith, 12 Jan. 2021, www.youtube.com/watch?v=8YNwxZnABzA.');
   const w = { type: 'video', authors: [], title: '2016 MLA-Prize-Winning Publications', container: 'YouTube', uploader: 'ModernLanguageAssoc', date: { year: 2017, month: 1, day: 18 }, url: 'https://www.youtube.com/watch?v=zKROuhFF9dU' };
-  assert.equal(cite(w, 'mla8'), '“2016 MLA-Prize-Winning Publications.” *YouTube*, uploaded by ModernLanguageAssoc, 18 Jan. 2017, www.youtube.com/watch?v=zKROuhFF9dU.');
+  assert.equal(cite(w, 'mla9'), '“2016 MLA-Prize-Winning Publications.” *YouTube*, uploaded by ModernLanguageAssoc, 18 Jan. 2017, www.youtube.com/watch?v=zKROuhFF9dU.');
 });
 test('APA 7 YouTube video and TED Talk (APA Style reference examples)', () => {
   const v = { type: 'video', authors: [], title: 'Soft robotic gripper for jellyfish', container: 'YouTube', uploader: 'Harvard University', date: { year: 2019, month: 8, day: 28 }, url: 'https://www.youtube.com/watch?v=guRoWTYfxMs' };
   assert.equal(cite(v, 'apa7'), 'Harvard University. (2019, August 28). *Soft robotic gripper for jellyfish* [Video]. YouTube. https://www.youtube.com/watch?v=guRoWTYfxMs');
-  assert.equal(cite(v, 'apa6'), 'Harvard University. (2019, August 28). *Soft robotic gripper for jellyfish* [Video file]. Retrieved from https://www.youtube.com/watch?v=guRoWTYfxMs');
   const t = { type: 'video', authors: [P('Amy', 'Cuddy')], title: 'Your body language may shape who you are', container: 'TED', publisher: 'TED Conferences', date: { year: 2012, month: 6 }, url: 'https://www.ted.com/talks/amy_cuddy_your_body_language_may_shape_who_you_are' };
   assert.equal(cite(t, 'apa7'), 'Cuddy, A. (2012, June). *Your body language may shape who you are* [Video]. TED Conferences. https://www.ted.com/talks/amy_cuddy_your_body_language_may_shape_who_you_are');
 });
@@ -484,7 +475,6 @@ test('APA 7 report with authors (APA Style reference examples)', () => {
   const d = { type: 'report', authors: [P('P.', 'Baral'), P('M.', 'Larsen'), P('M.', 'Archer')], title: 'Does money grow on trees? Restoration financing in Southeast Asia',
     publisher: 'Atlantic Council', date: { year: 2019 }, url: 'https://www.atlanticcouncil.org/in-depth-research-reports/report/does-money-grow-on-trees-restoring-financing-in-southeast-asia/' };
   assert.equal(cite(d, 'apa7'), 'Baral, P., Larsen, M., & Archer, M. (2019). *Does money grow on trees? Restoration financing in Southeast Asia*. Atlantic Council. https://www.atlanticcouncil.org/in-depth-research-reports/report/does-money-grow-on-trees-restoring-financing-in-southeast-asia/');
-  assert.equal(cite(d, 'apa6'), 'Baral, P., Larsen, M., & Archer, M. (2019). *Does money grow on trees? Restoration financing in Southeast Asia*. Retrieved from Atlantic Council website: https://www.atlanticcouncil.org/in-depth-research-reports/report/does-money-grow-on-trees-restoring-financing-in-southeast-asia/');
 });
 test('APA report by the organization that published it: publisher left out', () => {
   const d = { type: 'report', authors: [{ name: 'World Health Organization' }], title: 'Mental health policy, plans and programmes', publisher: 'World Health Organization', date: { year: 2005 }, url: 'https://www.who.int/x.pdf' };
@@ -493,10 +483,8 @@ test('APA report by the organization that published it: publisher left out', () 
 test('books (APA Style book examples; MLA template)', () => {
   const b = { type: 'book', authors: [P('Robert M.', 'Sapolsky')], title: 'Behave: The biology of humans at our best and worst', publisher: 'Penguin Books', date: { year: 2017, month: 5, day: 2 }, url: 'https://openlibrary.org/isbn/9781594205071' };
   assert.equal(cite(b, 'apa7'), 'Sapolsky, R. M. (2017). *Behave: The biology of humans at our best and worst*. Penguin Books.');
-  assert.equal(cite({ ...b, location: 'New York, NY' }, 'apa6'), 'Sapolsky, R. M. (2017). *Behave: The biology of humans at our best and worst*. New York, NY: Penguin Books.');
   const m = { ...b, title: 'Behave: The Biology of Humans at Our Best and Worst' };
   assert.equal(cite(m, 'mla9'), 'Sapolsky, Robert M. *Behave: The Biology of Humans at Our Best and Worst*. Penguin Books, 2017.');
-  assert.equal(cite(m, 'mla8'), 'Sapolsky, Robert M. *Behave: The Biology of Humans at Our Best and Worst*. Penguin Books, 2017.');
 });
 
 test('MLA title case: “as” and two-word prepositions are lowercase (Chicago 8.159; MLA Style Center)', () => {

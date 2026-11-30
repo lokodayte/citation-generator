@@ -6,12 +6,11 @@ Word and PowerPoint files, online videos (YouTube, Vimeo, TED), books, and journ
 
 | Style | Follows |
 |---|---|
-| **MLA 8** (default) | *Rules for Writers*, 9th ed., by Hacker & Sommers, section 56b (MLA Handbook, 8th ed., 2016) |
-| **APA 6** | *Rules for Writers*, 9th ed., section 61b (APA Publication Manual, 6th ed., 2010, with DOIs written as `https://doi.org/…`) |
-| **MLA 9** | MLA Handbook, 9th ed. (2021), the current MLA edition as of October 2026 |
-| **APA 7** | APA Publication Manual, 7th ed. (2019), the current APA edition as of October 2026 |
+| **MLA** (default) | *MLA Handbook*, 9th ed. (2021), and the MLA Style Center |
+| **APA** | *Publication Manual of the American Psychological Association*, 7th ed. (2019), and APA Style's reference examples |
 
-The unit tests check the MLA 8 and APA 6 output against model citations printed in *Rules for Writers*.
+These are the current editions as of November 2026. The unit tests reproduce published examples from
+the MLA Style Center and APA Style exactly.
 
 ## Run it locally
 
@@ -109,7 +108,7 @@ fixed. The dictionary files and nspell are open source; licenses are in `public/
 
 ```bash
 npm test          # offline tests: citation rules, the punctuation checker, the proofreader
-npm run samples   # fetches real pages and prints MLA 8 + APA 6 output (add --all for MLA 9 / APA 7)
+npm run samples   # fetches real pages and prints MLA 9 + APA 7 output
 node test/samples.mjs https://example.com/some-article   # try your own URLs
 ```
 
@@ -117,7 +116,8 @@ node test/samples.mjs https://example.com/some-article   # try your own URLs
 
 ```
 public/index.html, app.js   single-page UI (editable form, live preview, copy)
-public/format.js            MLA 8 / APA 6 / MLA 9 / APA 7 formatting, shared by the browser and Node
+public/format.js            MLA 9 / APA 7 formatting, shared by the browser and Node
+public/icons/               site icon (SVG, plus PNGs for browsers and phones); site.webmanifest
 public/punctuation.js       punctuation rules (browser only); public/checker.js is its page
 lib/extract.js              fetches the page or file, extracts metadata, CrossRef lookup
 lib/page.js                 reads a web page's details (structured data and the visible page)
@@ -211,40 +211,31 @@ password-protected PDFs. The form stays usable so the details can be entered by 
 
 ## Formatting rules implemented
 
-### Rules for Writers (MLA 8 and APA 6)
-
-| | MLA 8 (RfW 56b) | APA 6 (RfW 61b) |
-|---|---|---|
-| Authors | 1: `Last, First.` · 2: `Last, First, and First Last.` · 3+: `Last, First, et al.` · organizations are listed as author | `Last, F. M.` · `&` before the last · up to 7 listed; 8+: first 6, `...`, last |
-| Title | Title case, in quotation marks | Sentence case; italic for web documents; plain for articles, plus `[Blog post]` for blog posts |
-| Container | Italic website / newspaper / magazine / journal | Italic newspaper / magazine / journal (with italic volume) |
-| Date | `13 Mar. 2018` (all months abbreviated except May, June, July); web pages and blogs use the most recent update date | `(2015, May 3)`, the date of posting; journals `(2015)`; `(n.d.)` if none |
-| Publisher | For websites and blogs; omitted when it matches the site title; drop Inc./Co.; `U`/`P` for university publishers | Web documents: `Retrieved from Publisher website: URL` when the publisher isn't the author |
-| Location | DOI as `doi:10.xxxx`, otherwise URL without `http://` | DOI as `https://doi.org/…`; otherwise `Retrieved from URL` (the **home page** URL for newspapers, magazines and journals) |
-| Access/retrieval date | `Accessed 22 Mar. 2016.` only when the source has no date | Wikis: `Retrieved December 10, 2015, from URL`; web pages and blogs only if you tick the box |
-| Wiki | `"Title." Wikipedia, date, URL.` | `Title. (date). In Wikipedia. Retrieved date, from URL` |
-
-### Current editions (MLA 9 and APA 7)
+### Web pages, articles, journals, wikis
 
 | | MLA 9 | APA 7 |
 |---|---|---|
-| Authors | Same as MLA 8, but an organization that is also the publisher is skipped (entry starts with the title) | Up to 20 listed; 21+: first 19, `. . .`, last |
-| Location | DOI as `https://doi.org/…` | DOI or full URL, with no "Retrieved from"; the site name follows the title |
-| Access date | Only when there's no date, unless you tick the box to add it | — |
-| Wiki | Includes the publisher (Wikimedia Foundation) | Permanent link to the revision |
+| Authors | 1: `Last, First.` · 2: `Last, First, and First Last.` · 3+: `Last, First, et al.` · an organization that is also the publisher is skipped (entry starts with the title) | `Last, F. M.` · `&` before the last · up to 20 listed; 21+: first 19, `. . .`, last |
+| Title | Title case, in quotation marks | Sentence case; italic for web pages; plain for articles and blog posts |
+| Container | Italic website / newspaper / magazine / journal | Italic newspaper / magazine / journal (with italic volume); for web pages the site name follows the title unless it is the author |
+| Date | `13 Mar. 2018` (all months abbreviated except May, June, July) | `(2015, May 3)`; journals `(2015)`; `(n.d.)` if none |
+| Publisher | For websites, blogs, and wikis; omitted when it matches the site title; drop Inc./Co.; `U`/`P` for university publishers | — |
+| Location | DOI as `https://doi.org/…`, otherwise URL without `http://` | DOI as `https://doi.org/…`, otherwise the full URL, with no "Retrieved from" |
+| Access date | `Accessed 22 Mar. 2016.` when the source has no date, or if you tick the box | — |
+| Wiki | `"Title." *Wikipedia*, Wikimedia Foundation, date, URL.` | `Title. (date). In *Wikipedia*. URL` (the permanent link to the revision) |
 
-### Reports and PDFs, books, videos (all four styles)
+### Reports and PDFs, books, videos
 
 Formats follow the MLA Style Center ("How do I cite a company's report?", "How does citing a
 stand-alone PDF differ…", "How do I cite YouTube videos?", "Which element … applies to the
-uploader"), APA Style's reference examples (report, book, YouTube, TED Talk), and the APA Style
-Blog's 6th-edition YouTube guidance. The unit tests reproduce those published examples exactly.
+uploader"), and APA Style's reference examples (report, book, YouTube, TED Talk). The unit tests
+reproduce those published examples exactly.
 
-| | MLA 8 / MLA 9 | APA 7 | APA 6 |
-|---|---|---|---|
-| Report or PDF | `Author. *Title*. Publisher, Date, URL.` (MLA 9: an organization that is also the publisher is skipped) | `Author. (Year). *Title*. Publisher. URL` (publisher left out when it is the author) | `Author. (Year). *Title*. Retrieved from Publisher website: URL` |
-| Book | `Author. *Title*. Publisher, Year.` | `Author. (Year). *Title*. Publisher.` | `Author. (Year). *Title*. City, ST: Publisher.` |
-| Video | `“Title.” *YouTube*, uploaded by Channel, Date, URL.` (title copied exactly) | `Channel. (Year, Month Day). *Title* [Video]. YouTube. URL` · TED site: `Speaker. (Year, Month). *Title* [Video]. TED Conferences. URL` | `Channel. (Year, Month Day). *Title* [Video file]. Retrieved from URL` |
+| | MLA 9 | APA 7 |
+|---|---|---|
+| Report or PDF | `Author. *Title*. Publisher, Date, URL.` (an organization that is also the publisher is skipped) | `Author. (Year). *Title*. Publisher. URL` (publisher left out when it is the author) |
+| Book | `Author. *Title*. Publisher, Year.` | `Author. (Year). *Title*. Publisher.` |
+| Video | `“Title.” *YouTube*, uploaded by Channel, Date, URL.` (title copied exactly) | `Channel. (Year, Month Day). *Title* [Video]. YouTube. URL` · TED site: `Speaker. (Year, Month). *Title* [Video]. TED Conferences. URL` |
 
 ## Limitations (check the output)
 
@@ -270,6 +261,5 @@ warnings are there for that.
   the copyright page of the edition you read.
 - **DOIs registered outside CrossRef** (for example DataCite datasets) fall back to the landing page's metadata.
 - **Things the app can't know.** For example: a newspaper's city in brackets when it isn't in the name
-  (MLA, RfW item 15), a journal's season ("Fall 2015"), or whether an APA 6 home-page URL really is the
-  journal's home page. The notes under the citation point these out where they apply.
+  (MLA), or a journal's season ("Fall 2015"). The notes under the citation point these out where they apply.
 - Some sites block automated requests (HTTP 403 or a CAPTCHA). Fill in the form by hand for those.

@@ -1,22 +1,17 @@
 // Citation formatting. Pure functions, shared by the browser UI, the server,
-// and the tests. Four styles:
-//   mla8 / apa6 — as taught in Hacker & Sommers, Rules for Writers, 9th ed.
-//                 (MLA Handbook 8th ed., 2016; APA Publication Manual 6th ed.,
-//                 2010, with DOIs written as https://doi.org/...). "RfW" below
-//                 cites that book's section/item numbers.
-//   mla9 / apa7 — MLA Handbook 9th ed. (2021); APA Publication Manual 7th ed. (2019).
+// and the tests. Two styles, the current editions:
+//   mla9 — MLA Handbook, 9th ed. (2021)
+//   apa7 — Publication Manual of the American Psychological Association, 7th ed. (2019)
 
 export const MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July',
   'August', 'September', 'October', 'November', 'December'];
-// MLA abbreviates all months except May, June, and July (RfW 56b; MLA 9, 2.94).
+// MLA abbreviates all months except May, June, and July (MLA 9, 2.94).
 const MLA_MONTHS = ['Jan.', 'Feb.', 'Mar.', 'Apr.', 'May', 'June', 'July', 'Aug.', 'Sept.',
   'Oct.', 'Nov.', 'Dec.'];
 
 export const STYLES = {
-  mla8: { label: 'MLA 8', family: 'mla', edition: 8, name: 'MLA (Rules for Writers, 9th ed.)' },
-  apa6: { label: 'APA 6', family: 'apa', edition: 6, name: 'APA (Rules for Writers, 9th ed.)' },
-  mla9: { label: 'MLA 9', family: 'mla', edition: 9, name: 'MLA 9th edition (2021)' },
-  apa7: { label: 'APA 7', family: 'apa', edition: 7, name: 'APA 7th edition (2019)' },
+  mla9: { label: 'MLA', family: 'mla', edition: 9, name: 'MLA, 9th edition' },
+  apa7: { label: 'APA', family: 'apa', edition: 7, name: 'APA, 7th edition' },
 };
 export const styleFamily = style => STYLES[style]?.family || (String(style).startsWith('apa') ? 'apa' : 'mla');
 
@@ -89,12 +84,6 @@ export function mlaDate(d) {
   return [d.day, d.month && MLA_MONTHS[d.month - 1], d.year].filter(Boolean).join(' ');
 }
 
-// "December 10, 2015" — APA retrieval dates.
-export function longDate(d) {
-  if (!d) return '';
-  return d.month ? `${MONTHS[d.month - 1]}${d.day ? ' ' + d.day : ''}, ${d.year}` : String(d.year);
-}
-
 // APA: "2020, March 5"; journals use the year only; "n.d." when undated.
 export function apaDate(d, yearOnly = false) {
   if (!d) return 'n.d.';
@@ -161,7 +150,7 @@ function mlaNatural(a) {
   if (a.name != null) return a.name;
   return [a.given, a.family].filter(Boolean).join(' ') + (a.suffix ? ', ' + a.suffix : '');
 }
-// MLA (RfW 56b items 1–3; MLA 9, 2.1.1): one author inverted; two: "A, and B"
+// MLA 9 (2.1.1): one author inverted; two: "A, and B"
 // (second in normal order); three or more: first author + "et al."
 export function mlaAuthors(list) {
   if (!list.length) return '';
@@ -175,16 +164,12 @@ function apaName(a) {
   const ini = initials(a.given);
   return [a.family, ini, a.suffix].filter(Boolean).join(', ');
 }
-// APA 6 (RfW 61b items 2–3): up to seven authors, "&" before the last; eight or
-// more: first six, three ellipsis dots, last.
-// APA 7 (9.8): up to 20 authors; 21+: first 19, ". . .", last.
-export function apaAuthors(list, edition = 7) {
+// APA 7 (9.8): up to 20 authors, "&" before the last; 21+: first 19, ". . .", last.
+export function apaAuthors(list) {
   const n = list.map(apaName);
   if (!n.length) return '';
   if (n.length === 1) return n[0];
-  const max = edition === 6 ? 7 : 20;
-  if (n.length <= max) return `${n.slice(0, -1).join(', ')}, & ${n[n.length - 1]}`;
-  if (edition === 6) return `${n.slice(0, 6).join(', ')}, ... ${n[n.length - 1]}`;
+  if (n.length <= 20) return `${n.slice(0, -1).join(', ')}, & ${n[n.length - 1]}`;
   return `${n.slice(0, 19).join(', ')}, . . . ${n[n.length - 1]}`;
 }
 
@@ -192,7 +177,7 @@ export function apaAuthors(list, edition = 7) {
 
 // Words MLA lowercases in title case unless first or last in the title or
 // subtitle: articles, prepositions, coordinating conjunctions, the "to" in
-// infinitives (RfW 56b general guidelines; MLA 9, 1.2).
+// infinitives (MLA 9, 1.2).
 const MINOR = new Set(['a', 'an', 'the', 'and', 'but', 'or', 'nor', 'for', 'so', 'yet',
   'about', 'above', 'across', 'against', 'along', 'amid', 'among', 'around', 'at', 'behind',
   'below', 'beneath', 'beside', 'between', 'beyond', 'by', 'despite', 'during', 'from', 'in',
@@ -297,8 +282,8 @@ export function sameEntity(a, b) {
   return x === y || x.replace(/ /g, '') === y.replace(/ /g, '') || x.startsWith(y + ' ') || y.startsWith(x + ' ');
 }
 
-// "If the title of a website and the publisher are the same or similar, give the
-// title of the site but omit the publisher" (RfW 56b): "The National WWII Museum" /
+// When a website's title and its publisher are the same or similar, MLA gives the
+// title and omits the publisher (MLA 9, 2.5.3): "The National WWII Museum" /
 // "The National World War II Museum".
 export function similarEntity(a, b) {
   if (sameEntity(a, b)) return true;
@@ -310,7 +295,7 @@ export function similarEntity(a, b) {
 
 // MLA drops business words such as Inc. and Co., and abbreviates university
 // publishers with "U" and "P" — "Princeton UP", "Fordham U", "U of Sussex"
-// (RfW 56b "Publication information"; MLA 9, 2.5.2).
+// (MLA 9, 2.5.2).
 export function mlaPublisher(p) {
   let out = p.replace(/,?\s+(Inc\.?|LLC|Ltd\.?|Limited|Corporation|Corp\.?|Company|Co\.)$/i, '').trim();
   if (/\bUniversity\b/.test(out)) {
@@ -354,12 +339,11 @@ class Builder {
 /*
  * d = { type, authors[], title (already cased), container, publisher, date{},
  *       volume, issue, pages, articleNumber, doi, url, permalink, accessed{},
- *       includeAccessed (MLA 9), includeRetrieved (APA 6 web pages and blogs),
- *       uploader (videos), location (city of publication, APA 6 books) }
+ *       includeAccessed (MLA: add the access date to a dated source), uploader (videos) }
  * Returns an array of {text, italic?} segments.
  */
 // A quotation or short-work title inside an article title takes single quotation
-// marks: “A ‘True Likeness’: The Renaissance City Portrait.” (MLA; RfW 56b).
+// marks: “A ‘True Likeness’: The Renaissance City Portrait.” (MLA 9, 1.2.4).
 export function mlaInnerQuotes(title) {
   return title.replace(/“([^“”]*)”/g, '‘$1’').replace(/"([^"]*)"/g, '‘$1’');
 }
@@ -370,20 +354,14 @@ function mlaTitlePeriod(title) {
   return withPeriod(title);
 }
 
-export function mlaDateUsed(d, edition) {
-  return edition === 8 && d.updated && (d.type === 'webpage' || d.type === 'blog') ? d.updated : d.date;
-}
-
-export function formatMLA(d, edition = 9) {
-  const book = edition === 8;
+export function formatMLA(d) {
   const b = new Builder();
   let authors = d.type === 'wiki' ? [] : (d.authors || []);
   const publisher = d.publisher ? mlaPublisher(d.publisher) : '';
 
   // MLA 9 (2.1.3): a work by an organisation that is also its publisher starts
-  // with the title. Rules for Writers (56b item 4, 35b, 56) always lists the
-  // organisation as author, so mla8 keeps it.
-  if (!book && authors.length === 1 && authors[0].name != null &&
+  // with the title.
+  if (authors.length === 1 && authors[0].name != null &&
       (sameEntity(authors[0].name, d.container) || sameEntity(authors[0].name, publisher))) {
     authors = [];
   }
@@ -408,24 +386,20 @@ export function formatMLA(d, edition = 9) {
   }
   if (d.volume) els.push([{ text: `vol. ${d.volume}` }]);
   if (d.issue) els.push([{ text: `no. ${d.issue}` }]);
-  // Publisher: given for websites and blogs, omitted for newspapers, magazines
-  // and journals, and when it is the same as the website's title (RfW 56b
-  // general guidelines, items 36–37; MLA 9, 2.5.3). Rules for Writers' wiki
-  // model has no publisher (“House Music.” Wikipedia, ...; item 23).
-  const publisherTypes = book ? ['webpage', 'blog', 'report', 'book'] : ['webpage', 'blog', 'wiki', 'report', 'book'];
+  // Publisher: given for websites, blogs, wikis, reports, and books; omitted for
+  // newspapers, magazines and journals, and when it is the same as the website's
+  // title (MLA 9, 2.5.3).
+  const publisherTypes = ['webpage', 'blog', 'wiki', 'report', 'book'];
   if (publisher && publisherTypes.includes(d.type) && (standalone || !similarEntity(publisher, d.container))) {
     els.push([{ text: publisher }]);
   }
-  // Rules for Writers (56b "Dates", item 36): a web source takes its most recent
-  // update date; newspapers, magazines and journals keep the publication date.
-  // A book gives its year of publication.
-  let when = mlaDateUsed(d, edition);
+  // The publication date as given in the source; a book gives its year.
+  let when = d.date;
   if (when && d.type === 'book') when = { year: when.year };
   if (when) els.push([{ text: mlaDate(when) }]);
   if (d.pages) els.push([{ text: mlaPages(d.pages) }]);
-  // DOI: "doi:10.1086/668300" in Rules for Writers (items 12–13); MLA 9 uses
-  // https://doi.org/. URLs drop the protocol in both. A print book has no URL.
-  const loc = d.doi ? (book ? `doi:${d.doi}` : doiUrl(d.doi)) : d.type === 'book' ? '' : stripProtocol(d.url);
+  // DOI as https://doi.org/… (MLA 9, 2.6.1); a URL drops the protocol. A print book has no URL.
+  const loc = d.doi ? doiUrl(d.doi) : d.type === 'book' ? '' : stripProtocol(d.url);
   if (loc) els.push([{ text: loc, url: true, href: d.doi ? doiUrl(d.doi) : d.url }]);
 
   els.forEach((el, idx) => {
@@ -436,37 +410,34 @@ export function formatMLA(d, edition = 9) {
     const lastText = els[els.length - 1].at(-1).text;
     if (!endsWithPunct(lastText)) b.t('.');
   }
-  // Access date: only when the source has no date (RfW 56b "Dates"). MLA 9 makes it
-  // optional otherwise, so there the reader can ask for it.
-  const accessed = d.type !== 'book' && (!when || (!book && d.includeAccessed));
+  // Access date: recommended when the source has no date (MLA 9, 2.7.1); optional
+  // otherwise, so the reader can ask for it.
+  const accessed = d.type !== 'book' && (!when || d.includeAccessed);
   if (accessed && d.accessed) b.t(` Accessed ${mlaDate(d.accessed)}.`);
   return tidy(b.segs);
 }
 
-export function formatAPA(d, edition = 7) {
-  const apa6 = edition === 6;
+export function formatAPA(d) {
   let authors = d.type === 'wiki' ? [] : (d.authors || []);
   // Videos: the account that uploaded it is the author (APA Style, "YouTube video
   // references"), unless a speaker or creator was entered (a TED Talk on TED's site).
   if (d.type === 'video' && !authors.length && d.uploader) authors = [{ name: d.uploader }];
-  const a = apaAuthors(authors, edition);
+  const a = apaAuthors(authors);
   // Reports and books give the year (APA Style report and book examples).
   const yearOnly = d.type === 'journal' || STANDALONE.includes(d.type);
   const date = `(${apaDate(d.date, yearOnly)}).`;
   const container = d.container || '';
   const orgAuthorIsSite = authors.length === 1 && authors[0].name != null && sameEntity(authors[0].name, container);
-  // APA 7 treats blog posts as periodical articles; APA 6 labels them [Blog post].
-  const type = !apa6 && d.type === 'blog' ? 'article' : d.type;
+  // APA 7 treats blog posts as periodical articles (10.1).
+  const type = d.type === 'blog' ? 'article' : d.type;
 
-  // Title: italic for stand-alone web documents; plain for articles, blog
-  // posts and wiki entries.
+  // Title: italic for stand-alone works (web pages, reports, books, videos);
+  // plain for articles, blog posts and wiki entries.
   const title = new Builder();
   if (d.title) {
     if (type === 'webpage' || STANDALONE.includes(type)) title.i(d.title).t(endsWithPunct(d.title) ? '' : '.');
-    else if (type === 'blog') title.t(`${d.title} [Blog post].`); // RfW 61b item 36
-    // APA 7: "[Video]"; APA 6: "[Video file]" (APA Style Blog, "How to create a
-    // reference for a YouTube video").
-    else if (type === 'video') title.i(d.title).t(` [${apa6 ? 'Video file' : 'Video'}].`);
+    // "[Video]" after the title (APA Style, "YouTube video references").
+    else if (type === 'video') title.i(d.title).t(' [Video].');
     else title.t(withPeriod(d.title));
   }
   const authorName = authors.length === 1 ? authors[0].name : null;
@@ -474,9 +445,8 @@ export function formatAPA(d, edition = 7) {
 
   const source = new Builder();
   if (type === 'webpage') {
-    // APA 7 gives the site name unless it is the author (9.19 / 10.16). APA 6
-    // names the publisher in the retrieval statement instead (below).
-    if (!apa6 && container && !orgAuthorIsSite) source.t(withPeriod(container));
+    // The site name, unless it is the author (APA 7, 9.19 / 10.16).
+    if (container && !orgAuthorIsSite) source.t(withPeriod(container));
   } else if (type === 'article') {
     if (container) source.i(container).t('.');
   } else if (type === 'journal') {
@@ -491,13 +461,13 @@ export function formatAPA(d, edition = 7) {
     if (container) source.t('In ').i(container).t('.');
   } else if (type === 'report') {
     // APA 7: the publisher, left out when it is the author (APA Style, report examples).
-    if (!apa6 && d.publisher && !publisherIsAuthor) source.t(withPeriod(d.publisher));
+    if (d.publisher && !publisherIsAuthor) source.t(withPeriod(d.publisher));
   } else if (type === 'book') {
-    // APA 7 dropped the city; APA 6 gives "City, ST: Publisher".
-    if (d.publisher) source.t(withPeriod(apa6 && d.location ? `${d.location}: ${d.publisher}` : d.publisher));
+    // The publisher, without its city (APA 7, 9.29).
+    if (d.publisher) source.t(withPeriod(d.publisher));
   } else if (type === 'video') {
     // The site (YouTube) or, for a TED Talk on TED's site, TED Conferences.
-    if (!apa6 && (d.publisher || container)) source.t(withPeriod(d.publisher || container));
+    if (d.publisher || container) source.t(withPeriod(d.publisher || container));
   }
 
   const urlSeg = (text, href = text) => ({ text, url: true, href });
@@ -506,22 +476,6 @@ export function formatAPA(d, edition = 7) {
     link = [urlSeg(doiUrl(d.doi))];
   } else if (type === 'book') {
     // A book is cited as a print book, without the URL of a catalog or store page.
-  } else if (apa6 && d.url && (type === 'report' || type === 'video')) {
-    const site = type === 'report' && d.publisher && !publisherIsAuthor ? `${d.publisher} website: ` : '';
-    link = [{ text: `Retrieved from ${site}` }, urlSeg(d.url)];
-  } else if (apa6 && d.url) {
-    // Rules for Writers 61b: newspapers, magazines and journals without a DOI
-    // give the publication's home page (items 11–13); a web document names its
-    // publisher when it isn't the author (item 34); a wiki entry gets a
-    // retrieval date (item 19b); other retrieval dates only when content is
-    // likely to change (general guidelines).
-    if (type === 'article' || type === 'journal') {
-      link = [{ text: 'Retrieved from ' }, urlSeg(homePage(d.url))];
-    } else {
-      const site = type === 'webpage' && container && !orgAuthorIsSite ? `${container} website: ` : '';
-      const dated = d.accessed && (type === 'wiki' || d.includeRetrieved);
-      link = [{ text: `Retrieved ${dated ? longDate(d.accessed) + ', from' : 'from'} ${site}` }, urlSeg(d.url)];
-    }
   } else if (d.url || d.permalink) {
     link = [urlSeg(type === 'wiki' && d.permalink ? d.permalink : d.url)];
   }
@@ -530,7 +484,7 @@ export function formatAPA(d, edition = 7) {
   if (a) {
     parts.push([{ text: `${withPeriod(a)} ${date}` }], title.segs);
   } else {
-    // No author: the title moves to the author position (RfW 61b item 5; APA 7, 9.12).
+    // No author: the title moves to the author position (APA 7, 9.12).
     parts.push(title.segs, [{ text: date }]);
   }
   parts.push(source.segs, link);
@@ -538,10 +492,6 @@ export function formatAPA(d, edition = 7) {
   const b = new Builder();
   parts.filter(p => p.length).forEach((p, i) => { if (i) b.t(' '); b.add(p); });
   return tidy(b.segs);
-}
-
-function homePage(url) {
-  try { return new URL(url).origin + '/'; } catch { return url; }
 }
 
 function tidy(segs) {
@@ -555,27 +505,26 @@ function tidy(segs) {
   return out;
 }
 
-// style: 'mla8' | 'apa6' | 'mla9' | 'apa7' ('mla' / 'apa' mean the newer editions).
+// style: 'mla9' | 'apa7' (or 'mla' / 'apa').
 export function formatCitation(d, style) {
   // Site/periodical names are titles: capitalise a leading article ("the Guardian").
   if (d.container) d = { ...d, container: d.container.replace(/^(the|a|an)\b/, w => capFirst(w)) };
-  const { family, edition } = STYLES[style] || { family: styleFamily(style), edition: styleFamily(style) === 'apa' ? 7 : 9 };
-  return family === 'apa' ? formatAPA(d, edition) : formatMLA(d, edition);
+  return styleFamily(style) === 'apa' ? formatAPA(d) : formatMLA(d);
 }
 
 const esc = s => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
 
 // A URL can't wrap on its own in Google Docs or Word: it jumps to the next line and
-// strands a short line above it. These invisible break points use the places the
-// book allows: "before a period or a hyphen or before or after any other mark of
-// punctuation. Do not add a hyphen." (RfW 56b; 57a).
+// strands a short line above it. These invisible break points follow the usual rule
+// for breaking URLs: before a period or a hyphen, or before or after another mark of
+// punctuation, and never with an added hyphen.
 export function breakableUrl(url) {
   return url.replace(/([/_?=&%#~@:+,;])(?!\/)/g, '$1\u200B').replace(/(?=[.-])/g, '\u200B');
 }
 
 // Rich text for the clipboard: one works-cited paragraph, written the way Google
 // Docs writes its own clipboard HTML (in Docs' format, 2.4 is double spacing).
-// Double-spaced, 12-point serif, 0.5-inch hanging indent (Rules for Writers 57a, 62a).
+// Double-spaced, 12-point serif, 0.5-inch hanging indent (MLA 9, 2.141; APA 7, 2.12 and 9.43).
 // URLs are real links in plain black, so the break points never reach the address.
 export function toClipboardHTML(segs) {
   const span = (text, italic) => `<span style="font-size:12pt;font-family:'Times New Roman',serif;color:#000000;background-color:transparent;font-weight:400;font-style:${italic ? 'italic' : 'normal'};font-variant:normal;text-decoration:none;vertical-align:baseline;white-space:pre-wrap;">${esc(text)}</span>`;
@@ -592,33 +541,19 @@ export const toMarkdown = segs => segs.map(s => (s.italic ? `*${s.text}*` : s.te
 // Notes explaining how missing data was handled under each style's rules.
 export function styleNotes(d, style) {
   const notes = [];
-  const { family, edition } = STYLES[style] || { family: styleFamily(style), edition: 0 };
+  const family = styleFamily(style);
   const hasAuthors = d.type !== 'wiki' && ((d.authors && d.authors.length) || (family === 'apa' && d.type === 'video' && d.uploader));
   if (!d.title) notes.push('No title — add one before copying.');
-  if (d.type === 'book') {
-    notes.push('A book is cited as a print book, so the URL is left out. If you read an e-book with a DOI, add the DOI.');
-    if (family === 'apa' && edition === 6 && !d.location) notes.push('APA 6 also gives the city of publication before the publisher (for example, New York, NY: Penguin). Add it from the book’s title page.');
-  }
+  if (d.type === 'book') notes.push('A book is cited as a print book, so the URL is left out. If you read an e-book with a DOI, add the DOI.');
   if (d.type === 'video' && !d.uploader && !(d.authors || []).length) notes.push('Add the channel or account that uploaded the video.');
   if (family === 'apa') {
     if (!d.date) notes.push('No publication date found, so APA uses “n.d.”.');
     if (!hasAuthors && d.type !== 'wiki') notes.push('No author found, so the title moves to the author position.');
-    if (edition === 6) {
-      if (!d.doi && (d.type === 'article' || d.type === 'journal') && d.url) {
-        notes.push('Rules for Writers gives the publication’s home page URL (not the article’s) when there is no DOI — check that it is the right home page.');
-      }
-      if (d.type === 'wiki') notes.push('Wiki entries include the date you retrieved them (Rules for Writers 61b, item 19b).');
-    } else {
-      if (d.type === 'wiki' && !d.permalink) notes.push('APA 7 recommends linking to the archived version of a wiki page (e.g., the Wikipedia “Permanent link”).');
-      if (d.type === 'journal' && !d.doi) notes.push('No DOI found; the URL is used instead.');
-    }
+    if (d.type === 'wiki' && !d.permalink) notes.push('APA 7 recommends linking to the archived version of a wiki page (e.g., the Wikipedia “Permanent link”).');
+    if (d.type === 'journal' && !d.doi) notes.push('No DOI found; the URL is used instead.');
   } else {
-    if (!d.date) notes.push(edition === 8
-      ? 'No publication date found, so it’s left out and your access date is added at the end (Rules for Writers 56b).'
-      : 'No publication date found, so it’s left out. MLA recommends keeping the access date in that case.');
+    if (!d.date && d.type !== 'book') notes.push('No publication date found, so it’s left out and your access date is added at the end, as MLA recommends.');
     if (!hasAuthors && d.type !== 'wiki') notes.push('No author found, so the entry starts with the title.');
-    if (edition === 8 && d.updated && (d.type === 'webpage' || d.type === 'blog')) notes.push(`The page was updated after it was first posted, so the update date is used (Rules for Writers 56b). The posted date is ${mlaDate(d.date) || 'unknown'}.`);
-    if (edition === 8 && d.type === 'article') notes.push('If the newspaper’s city isn’t in its name, add it in brackets after the title, e.g. Plain Dealer [Cleveland] (Rules for Writers 56b, item 15).');
   }
   if (!d.container && !STANDALONE.includes(d.type)) notes.push(`No ${d.type === 'journal' ? 'journal' : d.type === 'video' ? 'video site' : 'website/periodical'} name found — left out.`);
   if (STANDALONE.includes(d.type) && !d.publisher) notes.push(`No publisher found — add the ${d.type === 'book' ? 'book’s publisher' : 'organization that published it'}.`);

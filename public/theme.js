@@ -12,7 +12,7 @@ function apply(dark) {
   button.setAttribute('aria-pressed', String(dark));
   button.title = dark ? 'Light mode' : 'Dark mode';
   button.setAttribute('aria-label', button.title);
-  if (meta) meta.content = dark ? '#1a1f2b' : '#fbfaf7';
+  if (meta) meta.content = dark ? '#1d201c' : '#ece6da';
 }
 
 apply(root.dataset.theme === 'dark');

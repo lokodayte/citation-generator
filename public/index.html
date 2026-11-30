@@ -9,40 +9,42 @@
 <link rel="icon" href="icons/favicon-32.png" type="image/png" sizes="32x32">
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
 <link rel="manifest" href="site.webmanifest">
-<meta name="theme-color" content="#f4f1ea" media="(prefers-color-scheme: light)">
-<meta name="theme-color" content="#0d1322" media="(prefers-color-scheme: dark)">
+<meta name="theme-color" content="#fbfaf7">
+<script>
+  // Light unless the reader chose dark with the button in the header (theme.js).
+  try { if (localStorage.getItem('theme') === 'dark') document.documentElement.dataset.theme = 'dark'; } catch {}
+</script>
 <style>
   :root {
-    color-scheme: light dark;
-    --bg: #f4f1ea; --glow: rgba(30, 58, 110, .10);
-    --card: #fffefb; --sheet: #ffffff; --field: #fbf9f4; --chip: #ebe6da;
-    --text: #18213a; --muted: #5f6678; --line: #e3dccb; --line-strong: #cfc6b1;
-    --brand: #1e3a6e; --brand-hover: #16305c; --brand-ink: #ffffff;
-    --gold: #f4b740; --gold-soft: #fbe7b8; --gold-ink: #3a2700;
-    --link: #2450a0;
-    --warn-bg: #fdf3dc; --warn: #7a5000; --warn-line: #efd28c;
-    --err-bg: #fbeae7; --err: #a3291e; --err-line: #efb8b0;
-    --ok: #1d7444;
-    --shadow-sm: 0 1px 2px rgba(24, 33, 58, .06);
-    --shadow: 0 1px 2px rgba(24, 33, 58, .05), 0 10px 30px -14px rgba(24, 33, 58, .22);
+    color-scheme: light;
+    --bg: #fbfaf7; --glow: rgba(66, 120, 220, .09);
+    --card: #ffffff; --sheet: #ffffff; --field: #fdfcfa; --chip: #f2efe8;
+    --text: #222a3a; --muted: #646b7b; --line: #ece7dd; --line-strong: #dbd4c6;
+    --brand: #3461c1; --brand-hover: #2a54ad; --brand-ink: #ffffff;
+    --gold: #f4b740; --gold-soft: #fcebc2; --gold-ink: #3a2700;
+    --link: #2d5bbd;
+    --warn-bg: #fef7e6; --warn: #7a5200; --warn-line: #f3dea5;
+    --err-bg: #fdefed; --err: #b0322a; --err-line: #f3c6c0;
+    --ok: #1d7a48;
+    --shadow-sm: 0 1px 2px rgba(34, 42, 58, .05);
+    --shadow: 0 1px 2px rgba(34, 42, 58, .04), 0 8px 24px -14px rgba(34, 42, 58, .16);
     --serif: "Iowan Old Style", "Palatino Linotype", Palatino, "Book Antiqua", Georgia, serif;
     --sans: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", sans-serif;
     --cite: "Times New Roman", Times, serif;
   }
-  @media (prefers-color-scheme: dark) {
-    :root {
-      --bg: #0d1322; --glow: rgba(244, 183, 64, .07);
-      --card: #151d31; --sheet: #1a2339; --field: #10172a; --chip: #0f1628;
-      --text: #ebe7dc; --muted: #9ba2b4; --line: #263050; --line-strong: #36426a;
-      --brand: #f4b740; --brand-hover: #f7c766; --brand-ink: #1b1400;
-      --gold: #f4b740; --gold-soft: #3a2f14; --gold-ink: #f7d488;
-      --link: #9fbaff;
-      --warn-bg: #2f2711; --warn: #f2c66d; --warn-line: #5a4719;
-      --err-bg: #34191a; --err: #ff9d92; --err-line: #6b2c28;
-      --ok: #74d39a;
-      --shadow-sm: 0 1px 2px rgba(0, 0, 0, .3);
-      --shadow: 0 1px 2px rgba(0, 0, 0, .3), 0 12px 32px -16px rgba(0, 0, 0, .6);
-    }
+  :root[data-theme="dark"] {
+    color-scheme: dark;
+    --bg: #1a1f2b; --glow: rgba(244, 183, 64, .06);
+    --card: #232a39; --sheet: #273041; --field: #1e2431; --chip: #1d2330;
+    --text: #edebe5; --muted: #a6adbc; --line: #323a4d; --line-strong: #414b62;
+    --brand: #f4b740; --brand-hover: #f7c766; --brand-ink: #1b1400;
+    --gold: #f4b740; --gold-soft: #4a3c1a; --gold-ink: #f7d488;
+    --link: #a9c2ff;
+    --warn-bg: #352c16; --warn: #f2c66d; --warn-line: #5e4b1e;
+    --err-bg: #3a2022; --err: #ffa49a; --err-line: #6e322e;
+    --ok: #7ad6a0;
+    --shadow-sm: 0 1px 2px rgba(0, 0, 0, .25);
+    --shadow: 0 1px 2px rgba(0, 0, 0, .25), 0 10px 28px -16px rgba(0, 0, 0, .5);
   }
   * { box-sizing: border-box; }
   html { -webkit-text-size-adjust: 100%; }
@@ -56,6 +58,12 @@
   .masthead { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 6px 0 26px; }
   .brand { display: flex; align-items: center; gap: 10px; font-family: var(--serif); font-size: 19px; font-weight: 700; letter-spacing: -.005em; color: var(--text); text-decoration: none; }
   .brand img { width: 34px; height: 34px; border-radius: 9px; box-shadow: var(--shadow-sm); }
+  .masthead-right { display: flex; align-items: center; gap: 8px; }
+  .theme-toggle { width: 34px; height: 34px; padding: 0; display: grid; place-items: center; border-radius: 999px; color: var(--muted); }
+  .theme-toggle:hover { color: var(--text); }
+  .theme-toggle svg { width: 17px; height: 17px; }
+  .theme-toggle .sun, :root[data-theme="dark"] .theme-toggle .moon { display: none; }
+  :root[data-theme="dark"] .theme-toggle .sun { display: block; }
   .editions { font-size: 12.5px; color: var(--muted); border: 1px solid var(--line); border-radius: 999px; padding: 3px 10px; background: var(--card); white-space: nowrap; }
   .hero { margin: 4px 0 22px; }
   h1 { font-family: var(--serif); font-weight: 700; font-size: clamp(30px, 6vw, 42px); line-height: 1.1; letter-spacing: -.015em; margin: 0 0 10px; }
@@ -160,7 +168,7 @@
   .button-help ol { padding-left: 20px; }
   .button-help li { margin-bottom: 8px; }
   .bookmarklet { display: inline-block; padding: 4px 12px; border-radius: 999px; background: var(--gold); color: var(--gold-ink); font-weight: 700; text-decoration: none; cursor: grab; box-shadow: var(--shadow-sm); }
-  @media (prefers-color-scheme: dark) { .bookmarklet { color: #1b1400; } }
+  :root[data-theme="dark"] .bookmarklet { color: #1b1400; }
 
   /* ---- proofreader and punctuation checker */
   .preview { white-space: pre-wrap; overflow-wrap: anywhere; font-family: var(--cite); font-size: 17px; line-height: 1.75;
@@ -229,13 +237,20 @@
     .grid { grid-template-columns: 1fr; }
   }
   @media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
+  .no-anim *, .no-anim *::after { transition: none !important; }
 </style>
 </head>
 <body>
 <main>
   <header class="masthead">
     <a class="brand" href="/"><img src="icons/icon.svg" alt="" width="34" height="34">Citation Generator</a>
-    <span class="editions">MLA 9th ed. · APA 7th ed.</span>
+    <div class="masthead-right">
+      <span class="editions">MLA 9th ed. · APA 7th ed.</span>
+      <button type="button" class="theme-toggle" id="theme-toggle" aria-label="Dark mode" aria-pressed="false" title="Dark mode">
+        <svg class="moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5Z"/></svg>
+        <svg class="sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2.5v2M12 19.5v2M2.5 12h2M19.5 12h2M5.3 5.3l1.4 1.4M17.3 17.3l1.4 1.4M5.3 18.7l1.4-1.4M17.3 6.7l1.4-1.4"/></svg>
+      </button>
+    </div>
   </header>
 
   <div class="hero">
@@ -462,5 +477,6 @@
 <script type="module" src="checker.js"></script>
 <script type="module" src="proofreader.js"></script>
 <script type="module" src="tabs.js"></script>
+<script type="module" src="theme.js"></script>
 </body>
 </html>
